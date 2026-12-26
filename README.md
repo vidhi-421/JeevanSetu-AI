@@ -1,193 +1,194 @@
 ![JeevanSetu AI — AI-Powered Flood Intelligence & Rescue Coordination](./docs/images/banner.jpg)
 
-# JeevanSetu AI
+# JeevanSetu AI — Human-Centric Flood Intelligence & Rescue Coordination
 
-**AI-Powered Flood Intelligence and Rescue Coordination Platform**
+**AI-Powered Flood Intelligence and Rescue Coordination Platform** — connecting citizens, command centers, and rescue teams during floods across India.
 
+[![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?style=for-the-badge&logo=react&logoColor=142D38)](https://react.dev/)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Async%20REST%20%2B%20WS-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Async%20REST-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-Geospatial-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Server--Side%20AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![Pytest](https://img.shields.io/badge/Pytest-19%20Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](./jeevansetu-backend/tests)
-[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](./jeevansetu-backend/docker-compose.yml)
+[![Pytest](https://img.shields.io/badge/Pytest-8%20Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](./jeevansetu-backend/tests)
 
-[Architecture](#architecture--workflow) · [Screenshots](#platform-previews) · [Capabilities](#key-capabilities) · [Quick Start](#quick-start) · [Documentation](#documentation)
+[Overview](#overview) · [Stack & Structure](#stack--repository-structure) · [Workflow](#end-to-end-incident-workflow) · [Quick Start](#quick-start) · [Experiences](#experiences) · [Documentation](#documentation--remaining-requirements)
 
 ---
 
 ## Overview
 
-**JeevanSetu AI** is a human-supervised decision-support backend built for rapid flood emergency response. It converts unstructured citizen emergency reports (in English, Hindi, or Tamil) into structured, geolocated, explainably prioritized incident records—helping coordinators identify potential duplicate reports, verify emergencies, and dispatch rescue teams and relief supplies in real time.
+**JeevanSetu AI** is a human-supervised, full-stack decision-support platform built for rapid flood emergency response. It pairs an India-first React 19 Progressive Web App (PWA) with an async FastAPI backend to help citizens submit structured emergency reports (online or offline), surface potential duplicate reports, generate explainable priority recommendations, and support authorized coordinators and rescue teams in verifying emergencies and managing dispatch and relief supplies.
 
 > [!IMPORTANT]
-> **Human-Supervised Safety & Governance Principles**
-> - **Human-in-the-Loop Control:** Emergency verification, duplicate confirmation, priority overrides, and rescue-team dispatch **always remain under authorized human coordinator control**.
-> - **No Auto-Merging:** Potential duplicate reports are surfaced with similarity evidence for human review and are **never automatically merged**.
-> - **Transparent Priority Scoring:** The rule-based priority engine is a **prototype decision-support model** (not an officially validated emergency triage standard). Missing information is **never treated as evidence of safety**.
-> - **Grounded Safety Guidance:** The flood-safety assistant answers **strictly from a curated knowledge base** and never fabricates live evacuation routes or shelter availability.
-> - **Resilient Outage Fallback:** If Google Gemini is unavailable, citizen emergency reports are preserved intact and routed to manual human review.
-> - **Simulated Demo Data:** All seeded demo incidents are explicitly flagged (`is_simulated=true`).
+> **JeevanSetu AI does not replace official emergency services. In immediate danger, call 112.**
+> - **Human-in-the-Loop Control:** Emergency verification, duplicate confirmation, priority overrides, and rescue-team dispatch always remain under authorized human coordinator control.
+> - **No Auto-Merging:** Potential duplicate reports are surfaced with similarity evidence for human review and are never automatically merged.
+> - **Transparent Priority Scoring:** The rule-based priority engine is a prototype decision-support model, not an officially validated emergency triage standard. Missing information is never treated as evidence of safety.
+> - **Grounded Safety Guidance:** The flood-safety assistant answers from a curated general safety knowledge base and never fabricates live evacuation routes or shelter availability.
 
 ---
 
-## Platform Previews
+## Stack & Repository Structure
 
-### 1. Coordinator Operations Dashboard *(React PWA Integration Target)*
-
-> Concept preview illustrating how the independently developed React.js PWA consumes JeevanSetu AI's live `/api/v1/maps/incidents` GeoJSON, `/api/v1/analytics/*`, and `/ws` WebSocket streams.
-
-![JeevanSetu AI Flood Intelligence Dashboard Concept](./docs/images/dashboard-concept.jpg)
-
----
-
-### 2. OpenAPI v1 Endpoint Surface *(59 Endpoints Across 12 Modules)*
-
-Captured directly from the live FastAPI `app.openapi()` specification:
-
-![JeevanSetu AI OpenAPI v1 Endpoint Surface](./docs/images/api-endpoints.png)
-
----
-
-### 3. Live Verification, Health Check & Privacy-Safe GeoJSON
-
-Verified against the isolated Pytest suite (`19 passed`), `/health`, and `/api/v1/maps/incidents` (which intentionally strips `contact_name`, `contact_phone`, and `reporter_id` from public map payloads):
-
-![JeevanSetu AI Backend Verification and Pytest Results](./docs/images/verification-tests.png)
-
----
-
-## Architecture & Workflow
-
-```mermaid
-flowchart LR
-    A[Citizen Report<br/>EN / HI / TA] --> B[Google Gemini AI<br/>Server-Side Extraction]
-    B -->|Success| C[Structured Incident<br/>Pydantic v2 Validated]
-    B -->|Outage Fallback| C2[Preserved Report<br/>REVIEW_REQUIRED]
-    C --> D[Duplicate Detector<br/>Geo + Time + Text]
-    C2 --> D
-    D --> E[Explainable Priority<br/>Rule-Based Prototype]
-    E --> F{Human Coordinator<br/>Verify / Override}
-    F -->|Verified| G[Rescue Team Assigned]
-    G --> H[Team Acknowledged<br/>& Live Tracking WS]
-    H --> I[Incident Resolved]
-```
-
-### Repository Structure
+| Layer | Stack | Path |
+| --- | --- | --- |
+| **Frontend (PWA)** | React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router 7, TanStack Query & Table, React Leaflet + OpenStreetMap, Radix UI primitives, Recharts, React Hook Form + Zod, Motion, i18next, `vite-plugin-pwa`, IndexedDB (`idb`) | `frontend/` |
+| **Backend (API)** | FastAPI, Python 3.12+, SQLAlchemy 2.0 (async), PostgreSQL + PostGIS (or SQLite for local dev/tests), GeoAlchemy2, Argon2, JWT, Pytest | `jeevansetu-backend/` |
+| **Figma Make Config** | Project metadata and dev/build scripts | `.figma/` |
 
 ```text
-Jeevansetu AI/
-├── docs/
-│   └── images/                  # README banner, concept dashboard, and live API screenshots
-├── jeevansetu-backend/          # FastAPI + PostGIS + Gemini AI backend
+JeevanSetu-AI/
+├── frontend/                  # React 19 + TypeScript + Vite PWA
+│   ├── public/                # PWA icons, favicon, manifest assets
+│   └── src/
+│       ├── components/        # UI kit, layout, FloodMap, assistant (ChatPanel, VoiceOrb)
+│       ├── data/              # Shared demonstration store, seed data, regions, flood zones
+│       ├── i18n/              # 38 language configs (complete EN/HI + partial/planned)
+│       ├── lib/               # Typed FastAPI client, session, extraction, priority
+│       ├── offline/           # AES-GCM-encrypted IndexedDB drafts & idempotent sync
+│       └── pages/             # Public, Admin, Citizen, and Rescue Team portals
+├── jeevansetu-backend/        # FastAPI + SQLAlchemy 2.0 async backend
 │   ├── app/
-│   │   ├── api/                 # Versioned REST v1 routers & RBAC dependencies
-│   │   ├── core/                # Config, database, JWT/Argon2 security, rate limits, errors
-│   │   ├── middleware/          # X-Request-ID & structured HTTP request logging
-│   │   ├── models/              # 11 normalized SQLAlchemy 2.0 ORM tables
-│   │   ├── schemas/             # Strict Pydantic v2 request/response contracts
-│   │   ├── services/            # Gemini AI, duplicates, priority, rescue ops, resources
-│   │   ├── utils/               # Geospatial Haversine/GeoJSON helpers & validators
-│   │   └── websocket/           # Authenticated role-filtered WebSocket ConnectionManager
-│   ├── migrations/              # Async Alembic migrations (PostGIS + GiST indexes)
-│   ├── scripts/                 # Clearly labelled SIMULATED demo data seeder
-│   ├── tests/                   # 19 Pytest unit & integration tests (mocked Gemini)
-│   ├── Dockerfile
-│   ├── docker-compose.yml       # PostGIS 16 + FastAPI stack
-│   ├── FRONTEND_INTEGRATION.md  # Complete React.js PWA integration contract
-│   ├── postman_collection.json  # Ready-to-import Postman collection
-│   └── README.md                # Detailed backend documentation & ER diagram
+│   │   ├── api/               # Auth dependencies & /api/v1 route modules
+│   │   ├── core/              # Config, database, JWT/Argon2 security, RBAC, rate limits, errors
+│   │   ├── middleware/        # X-Request-ID & structured HTTP request logging
+│   │   ├── models/            # 15 normalized SQLAlchemy 2.0 ORM tables
+│   │   ├── schemas/           # Pydantic v2 request/response contracts
+│   │   ├── services/          # Assistant protocol, duplicate detection, priority engine, audit
+│   │   ├── utils/             # Geospatial math/GeoJSON, validators, helpers
+│   │   ├── main.py            # FastAPI entrypoint, CORS, /api/v1/health
+│   │   └── seed.py            # Fictional dev/test demo data seeder
+│   ├── tests/                 # Pytest workflow & API verification suite
+│   ├── .env.example           # Environment variable template
+│   ├── alembic.ini            # Alembic configuration
+│   └── requirements.txt       # Python dependencies
 └── README.md
 ```
 
 ---
 
-## Key Capabilities
+## End-to-End Incident Workflow
 
-| Module | Highlights |
-|---|---|
-| **Authentication & RBAC** | Argon2id password hashing, JWT access tokens + rotating refresh tokens with DB revocation, audit logging, and strict `CITIZEN`, `RESCUE_TEAM`, and `ADMIN` guards |
-| **Incident Management** | Validated finite-state lifecycle (`REPORTED` → `AI_PROCESSED` / `REVIEW_REQUIRED` → `VERIFIED` → `ASSIGNED` → `TEAM_ACKNOWLEDGED` → `IN_PROGRESS` → `RESOLVED`), update history, and magic-byte-validated image uploads (`JPEG`/`PNG`/`WebP`) |
-| **Google Gemini AI** | Server-side REST integration for structured JSON extraction, reported-vs-verified coordinator summaries, `en`/`hi`/`ta` translation preserving original text, and retrieval-grounded flood-safety Q&A |
-| **Duplicate Detection** | 3-signal similarity (`PostGIS ST_DWithin` / Haversine + time window + optional Sentence Transformers or TF-IDF/Jaccard hybrid) queued for human review |
-| **Explainable Priority** | Deterministic, configurable scoring across trapped counts, injuries, medical needs, vulnerable groups, and flood hazard indicators with explicit unknown-field tracking |
-| **Rescue & Relief Ops** | Team availability tracking, human-gated dispatch, acknowledgement/completion syncing, atomic inventory allocation preventing negative stock, and coordinator KPI analytics |
-| **Geospatial & Real-Time** | PostGIS `GEOGRAPHY(POINT, 4326)` with GiST indexes, bounding-box queries, privacy-safe RFC 7946 GeoJSON for Leaflet, and authenticated `/ws?token=<JWT>` WebSockets |
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Language & Framework** | Python 3.12+, FastAPI, Uvicorn |
-| **Database & Geospatial** | PostgreSQL 16 + PostGIS 3.4 (SQLite fallback for local dev/tests) |
-| **ORM & Migrations** | SQLAlchemy 2.0 (async), GeoAlchemy2, Alembic |
-| **Validation** | Pydantic v2 |
-| **AI Provider** | Google Gemini API (server-side REST via `httpx`) |
-| **Security** | PyJWT, Argon2 (`argon2-cffi`), sliding-window rate limiting |
-| **Real-Time** | FastAPI WebSockets |
-| **Testing & Containers** | Pytest, `pytest-asyncio`, Docker & Docker Compose |
+```mermaid
+flowchart LR
+    A[Citizen Report] --> B[Rule-Based Priority<br/>& Unknown Tracking]
+    B --> C[Duplicate Candidate<br/>Detection]
+    C --> D{Human Coordinator<br/>Verify / Override}
+    D -->|Verified| E[Rescue Team Assigned]
+    E --> F[Team Acknowledged<br/>& In Progress]
+    F --> G[Mission Completed]
+    G --> H[Admin Confirms<br/>Resolution]
+```
 
 ---
 
 ## Quick Start
 
-### Option A: Docker Compose *(PostgreSQL + PostGIS — Recommended)*
+### 1. Backend (FastAPI)
+
+**Linux / macOS (with `uv`):**
 
 ```bash
 cd jeevansetu-backend
-cp .env.example .env
-# Set GEMINI_API_KEY and a strong JWT_SECRET_KEY in .env
-docker compose up --build
+uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python -r requirements.txt
+cp .env.example .env          # optional; all settings have safe development defaults
+.venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
-The container automatically runs `alembic upgrade head` and starts the API on `http://localhost:8000`.
+**Windows PowerShell:**
 
-### Option B: Local Python *(SQLite Quick Dev)*
-
-```bash
+```powershell
 cd jeevansetu-backend
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-# Linux / macOS:
-# source .venv/bin/activate
-
-pip install -r requirements.txt
-
-# Configure local SQLite environment (Windows PowerShell)
-$env:DATABASE_URL="sqlite+aiosqlite:///./jeevansetu_dev.db"
-$env:ENVIRONMENT="development"
-$env:JWT_SECRET_KEY="replace-with-a-random-32-plus-char-secret"
-
-# Seed clearly labelled SIMULATED demo data
-python -m scripts.seed_demo_data
-
-# Start API server
-uvicorn app.main:app --reload --port 8000
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env   # optional; defaults to SQLite in development
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 ```
 
-- **Swagger UI:** `http://localhost:8000/docs`
-- **ReDoc:** `http://localhost:8000/redoc`
-- **Health Check:** `http://localhost:8000/health`
+- **OpenAPI / Swagger UI:** `http://localhost:8000/api/v1/docs`
+- **OpenAPI JSON:** `http://localhost:8000/api/v1/openapi.json`
+- **Health Check:** `http://localhost:8000/api/v1/health`
 - **REST API Base:** `http://localhost:8000/api/v1`
-- **WebSocket:** `ws://localhost:8000/ws?token=<ACCESS_TOKEN>`
 
-### Running Tests
+### 2. Frontend (React 19 PWA — new terminal)
 
 ```bash
-cd jeevansetu-backend
-pytest -v
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev                      # proxies /api -> http://127.0.0.1:8000 (override via BACKEND_URL)
+```
+
+Open `/sign-in` and choose a **demonstration role** (Administrator, Citizen, or Rescue Team).
+
+### 3. Verification Checks
+
+```bash
+# Frontend TypeScript & production build
+pnpm --dir frontend run typecheck
+pnpm --dir frontend run build
+
+# Backend tests (Linux/macOS)
+cd jeevansetu-backend && .venv/bin/python -m pytest -v
+
+# Backend tests (Windows PowerShell)
+cd jeevansetu-backend; .\.venv\Scripts\python.exe -m pytest -v
 ```
 
 ---
 
-## Documentation
+## Experiences
 
-- [Backend Architecture, ER Diagram & Deployment Guide](jeevansetu-backend/README.md)
-- [React.js PWA Frontend Integration Contract](jeevansetu-backend/FRONTEND_INTEGRATION.md)
-- [Postman Collection (Import-Ready)](jeevansetu-backend/postman_collection.json)
-- [Environment Configuration Template](jeevansetu-backend/.env.example)
+- **Public website** — Home, About, How It Works, Features, Safety Guidelines, Contact, Sign In / Sign Up, Forgot / Reset Password.
+- **Administrator Rescue Command Center** — Overview dashboard, Live Intelligence Map, Emergency Incidents, Rescue Teams, Resource Management (inventory, allocations, shelters, team requests), AI Calling Agent, Incident Fusion, Image Analysis, Analytics, Responsible AI, Settings, AI Assistant, Voice Assistant.
+- **Citizen Emergency Portal** — Dashboard, Report Emergency (text, voice note, photo, GPS/map, preview, confirm), My Reports with status tracking, Relief Shelters, AI Chatbot, Voice Assistant, Safety Guidelines, Offline Drafts, Profile.
+- **Rescue Team Portal** — Dashboard, Assigned Missions, Mission Details (map, route, status, resource requests, outcome), Map, Requests, History, Profile.
+
+---
+
+## Design System
+
+Deep Ocean Teal tokens are defined in `frontend/src/styles.css` (`@theme`): gradient `#142D38 → #1D444E → #285C63`, accent `#6FA8AD`, canvas `#F4F7F7`, borders `#DCE5E7`, text `#172B36` / `#64748B`, critical `#DC2626`, warning `#D97706`, success `#15803D`. Typography uses Poppins for headings, system sans-serif for body text, and Noto fallbacks for Indian scripts. Shared primitives live in `frontend/src/components/ui`.
+
+---
+
+## Data Honesty
+
+- Operational dashboards use a **simulated, deterministic demonstration dataset** (`frontend/src/data/seed.ts`), clearly labelled in the UI. Every page derives figures from the shared store (`frontend/src/data/store.tsx`), so workflows (report → verify → assign → mission → complete → confirm, allocations, fusion reviews) update all views, notifications, and the audit log together.
+- Citizen reports, chatbot/voice conversations, and authentication use the **real FastAPI backend** when reachable. Reports are only marked as submitted after the backend confirms receipt; otherwise they are stored as offline drafts (AES-GCM-encrypted IndexedDB, 72 h TTL) or flagged as local demo only.
+- No paid AI provider, telephony, speech, translation, vision, email, or SMS provider is connected. The chatbot uses deterministic demonstration responses; call records and image detections are labelled samples.
+- Flood-zone polygons are simulated. Straight-line routes are estimates and never presented as safe routes.
+
+---
+
+## Languages
+
+38 language options (all 22 scheduled Indian languages plus English, Hinglish, and 14 regional languages) are configured in `frontend/src/i18n/languages.ts` with separate capability flags for interface, chat, and speech:
+- **Complete UI:** English, Hindi
+- **Partial UI:** Gujarati, Marathi, Bengali, Tamil, Telugu, Urdu (RTL)
+- **Planned UI:** Remaining languages fall back to English
+
+---
+
+## Environment Variables
+
+- **Backend:** See [`jeevansetu-backend/.env.example`](./jeevansetu-backend/.env.example) (all settings have safe defaults for local development).
+- **Frontend:** `BACKEND_URL` controls the Vite dev/preview proxy target (defaults to `http://127.0.0.1:8000`). No secrets belong in frontend code or env vars.
+- Never commit `.env` files.
+
+---
+
+## Documentation & Remaining Requirements
+
+- [Backend Architecture, ER Diagram & API Reference](./jeevansetu-backend/README.md)
+- **Repository Visuals (`./docs/images/`):**
+  - Banner: [`./docs/images/banner.jpg`](./docs/images/banner.jpg)
+  - Earlier backend prototype concept & snapshots (for historical reference; current integrated API exposes 41 paths / 49 operations with 8 passing workflow tests): [`dashboard-concept.jpg`](./docs/images/dashboard-concept.jpg), [`api-endpoints.png`](./docs/images/api-endpoints.png), [`verification-tests.png`](./docs/images/verification-tests.png)
+- **Not yet implemented / planned:**
+  - Alembic `migrations/` directory (referenced by `alembic.ini`) for production PostgreSQL deployments.
+  - `Dockerfile` and `docker-compose.yml` for containerized PostgreSQL + PostGIS deployment.
+  - Authenticated WebSocket push updates (`/ws`), Redis-backed rate limiting, and persistent object storage (e.g., S3/R2) for uploaded media.
+  - Live AI/external provider integrations (Google Gemini, email/password reset, SMS/push, telephony, cloud STT/TTS, translation, vision).
+  - Full UI translations for partial/planned languages and a dedicated production map tile provider (OpenStreetMap public tiles are for light use only).
 
 ---
 
