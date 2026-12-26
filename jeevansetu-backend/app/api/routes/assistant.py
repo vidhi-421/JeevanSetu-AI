@@ -39,9 +39,14 @@ class ChatResponse(BaseModel):
 
 @router.get("/capabilities")
 async def capabilities() -> dict[str, Any]:
-    """Honest capability report. Nothing here claims a connected paid provider."""
+    """Honest capability report reflecting configured server-side providers."""
+    llm = (
+        {"provider": settings.GEMINI_MODEL, "connected": True}
+        if settings.is_gemini_configured
+        else {"provider": "demo-deterministic", "connected": False}
+    )
     return {
-        "llm": {"provider": "demo-deterministic", "connected": False},
+        "llm": llm,
         "speech_to_text": {"provider": "browser-web-speech", "connected": False, "note": "Client-side where supported"},
         "text_to_speech": {"provider": "browser-speech-synthesis", "connected": False},
         "translation": {"provider": None, "connected": False},

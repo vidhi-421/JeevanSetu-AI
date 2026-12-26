@@ -1,11 +1,14 @@
-"""Provider-independent assistant interface with a deterministic demonstration provider.
+"""Provider-independent assistant interface with Gemini (when configured) and deterministic demo fallback."""
 
-No paid AI provider is called. When a real provider is authorised and configured, implement
-`AssistantProvider` and register it in `get_provider()`.
-"""
-
+import logging
 from dataclasses import dataclass, field
 from typing import Any, Protocol
+
+import httpx
+
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 SAFETY_KB: list[dict[str, str]] = [
     {"id": "kb-1", "topic": "trapped", "title": "If you are trapped by rising water",
@@ -98,5 +101,84 @@ class DemoAssistantProvider:
         return AssistantReply(text=text, intent=intent, sources=sources, suggested_action=action)
 
 
+class GeminiAssistantProvider:
+    """Server-side Google Gemini REST provider grounded in SAFETY_KB with safe demo fallback."""
+
+    def __init__(self) -> None:
+        self.name = settings.GEMINI_MODEL
+
+    async def reply(self, message: str, language: str, history: list[dict[str, Any]]) -> AssistantReply:
+        fallback = await DemoAssistantProvider().reply(message, language, history)
+        kb_text = "\n".join(f"- {item['title']}: {item['content']}" for item in SAFETY_KB)
+        system_prompt = (
+            "You are JeevanSetu AI, a calm, concise, human-supervised flood-safety assistant for India.\n"
+            f"Reply in the user's language (language code: {language}, or match the script of their message).\n"
+            "Rules:\n"
+            "- Never claim to replace official emergency services; mention 112 for immediate danger.\n"
+            "- Never fabricate live evacuation routes, shelter availability, rescue ETAs, or dispatch confirmations.\n"
+            "- Do not diagnose medical emergencies or promise a team is on the way.\n"
+            "- Stay concise (2-5 short sentences) and actionable.\n"
+            "- Use this curated safety knowledge base when relevant:\n"
+            f"{kb_text}"
+        )
+        contents: list[dict[str, Any]] = []
+        for turn in history[-8:]:
+            role = "model" if turn.get("role") == "assistant" else "user"
+            content = str(turn.get("content") or "").strip()
+            if content:
+                contents.append({"role": role, "parts": [{"text": content}]})
+        contents.append({"role": "user", "parts": [{"text": message}]})
+
+        url = f"{settings.GEMINI_API_BASE_URL.rstrip('/')}/models/{settings.GEMINI_MODEL}:generateContent"
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 350},
+        }
+        try:
+            async with httpx.AsyncClient(timeout=settings.GEMINI_TIMEOUT_SECONDS) as client:
+                resp = await client.post(
+                    url,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": settings.GEMINI_API_KEY.strip()},
+                    json=payload,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+            candidates = data.get("candidates") or []
+            parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+            text = " ".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+            if not text:
+                logger.warning("Gemini returned an empty response; falling back to demo provider.")
+                return fallback
+            return AssistantReply(
+                text=text,
+                intent=fallback.intent,
+                sources=fallback.sources,
+                suggested_action=fallback.suggested_action,
+                provider=settings.GEMINI_MODEL,
+                is_demo=False,
+            )
+        except httpx.TimeoutException:
+            logger.warning(
+                "Gemini request timed out after %.1fs; falling back to demo provider.",
+                settings.GEMINI_TIMEOUT_SECONDS,
+            )
+            return fallback
+        except httpx.HTTPStatusError as exc:
+            status_code = exc.response.status_code
+            if status_code == 429:
+                logger.warning("Gemini rate limit exceeded (HTTP 429); falling back to demo provider.")
+            else:
+                logger.warning("Gemini returned HTTP %s; falling back to demo provider.", status_code)
+            return fallback
+        except Exception as exc:
+            secret = settings.GEMINI_API_KEY.strip()
+            safe_err = str(exc).replace(secret, "<REDACTED>") if secret else str(exc)
+            logger.warning("Gemini call failed (%s: %s); falling back to demo provider.", type(exc).__name__, safe_err[:200])
+            return fallback
+
+
 def get_provider() -> AssistantProvider:
+    if settings.is_gemini_configured:
+        return GeminiAssistantProvider()
     return DemoAssistantProvider()
