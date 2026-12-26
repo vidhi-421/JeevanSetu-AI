@@ -1,5 +1,6 @@
 /** Thin typed client for the FastAPI backend (proxied at /api in dev). */
-export const API_BASE = "/api/v1";
+export const API_BASE =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/+$/, "") || "/api/v1";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
