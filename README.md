@@ -10,7 +10,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-Geospatial-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/)
 [![Pytest](https://img.shields.io/badge/Pytest-8%20Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](./jeevansetu-backend/tests)
 
-[Overview](#overview) · [Stack & Structure](#stack--repository-structure) · [Workflow](#end-to-end-incident-workflow) · [Quick Start](#quick-start) · [Experiences](#experiences) · [Documentation](#documentation--remaining-requirements)
+[Overview](#overview) · [Dashboard Preview](#dashboard-preview) · [Stack & Structure](#stack--repository-structure) · [Workflow](#end-to-end-incident-workflow) · [Quick Start](#quick-start) · [Experiences](#experiences) · [Documentation](#documentation--remaining-requirements)
 
 ---
 
@@ -24,6 +24,14 @@
 > - **No Auto-Merging:** Potential duplicate reports are surfaced with similarity evidence for human review and are never automatically merged.
 > - **Transparent Priority Scoring:** The rule-based priority engine is a prototype decision-support model, not an officially validated emergency triage standard. Missing information is never treated as evidence of safety.
 > - **Grounded Safety Guidance:** The flood-safety assistant answers from a curated general safety knowledge base and never fabricates live evacuation routes or shelter availability.
+
+---
+
+## Dashboard Preview
+
+> **Demo Data Notice:** The screenshot below captures the current **JeevanSetu AI Administrator Rescue Command Center** (`/admin`) running with **simulated demonstration data** (`DEMO MODE • Simulated Emergency Data`). All KPIs, incident queues, map markers, flood-zone polygons, rescue team statuses, and resource inventory figures shown are fictional and deterministic for demonstration purposes—not live emergency reports.
+
+![JeevanSetu AI Administrator Rescue Command Center — Simulated Demo Data](./docs/images/dashboard-concept.jpg)
 
 ---
 
@@ -182,7 +190,8 @@ Deep Ocean Teal tokens are defined in `frontend/src/styles.css` (`@theme`): grad
 - [Backend Architecture, ER Diagram & API Reference](./jeevansetu-backend/README.md)
 - **Repository Visuals (`./docs/images/`):**
   - Banner: [`./docs/images/banner.jpg`](./docs/images/banner.jpg)
-  - Earlier backend prototype concept & snapshots (for historical reference; current integrated API exposes 41 paths / 49 operations with 8 passing workflow tests): [`dashboard-concept.jpg`](./docs/images/dashboard-concept.jpg), [`api-endpoints.png`](./docs/images/api-endpoints.png), [`verification-tests.png`](./docs/images/verification-tests.png)
+  - Current Administrator Dashboard (simulated demo data): [`./docs/images/dashboard-concept.jpg`](./docs/images/dashboard-concept.jpg)
+  - Earlier backend prototype snapshots (for historical reference; current integrated API exposes 41 paths / 49 operations with 8 passing workflow tests): [`api-endpoints.png`](./docs/images/api-endpoints.png), [`verification-tests.png`](./docs/images/verification-tests.png)
 - **Not yet implemented / planned:**
   - Alembic `migrations/` directory (referenced by `alembic.ini`) for production PostgreSQL deployments.
   - `Dockerfile` and `docker-compose.yml` for containerized PostgreSQL + PostGIS deployment.
