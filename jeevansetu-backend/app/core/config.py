@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     PRIORITY_THRESHOLD_MEDIUM: int = Field(default=25, ge=1, le=100)
 
     # Seed defaults
-    SEED_DEMO_ADMIN_EMAIL: str = "admin@jeevansetu.local"
+    SEED_DEMO_ADMIN_EMAIL: str = "admin@jeevansetu.example.com"
     SEED_DEMO_ADMIN_PASSWORD: str = "Admin@12345ChangeMe!"
 
     @field_validator("DATABASE_URL", mode="before")
