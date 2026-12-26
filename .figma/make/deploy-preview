@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+# Static frontend build (separate from the dev server, which serves from memory).
+pnpm --dir frontend run build
+[[ -d frontend/dist ]] || { echo "Expected build output at frontend/dist" >&2; exit 1; }
+figma make deploy-preview --build-dir frontend/dist

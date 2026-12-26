@@ -8,6 +8,9 @@ from app.models.potential_duplicate import PotentialDuplicate
 from app.models.rescue_team import RescueTeam
 from app.models.resource import Resource, ResourceAllocation
 from app.models.user import RefreshToken, User
+from app.models.shelter import ReliefShelter
+from app.models.sync_receipt import SyncReceipt
+from app.models.conversation import Conversation, ConversationMessage
 
 __all__ = [
     "User",
@@ -21,4 +24,8 @@ __all__ = [
     "ResourceAllocation",
     "Notification",
     "AuditLog",
+    "ReliefShelter",
+    "Conversation",
+    "ConversationMessage",
+    "SyncReceipt",
 ]
