@@ -64,7 +64,13 @@ export function ChatPanel({ variant, onClose, onMinimize }: { variant: "floating
         <span className="grid size-9 place-items-center rounded-full bg-white/10 ring-1 ring-white/15"><BrandMark className="h-6 w-7" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-[14.5px] font-semibold leading-tight">{t("chat.title")}</h2>
-          <p className="text-[11px] text-sidebar-text/70 truncate">{lang.chat === "demo" ? "Demonstration assistant" : `${lang.english}: replies in English (fallback)`}</p>
+          <p className="text-[11px] text-sidebar-text/70 truncate">
+            {conv.llmConnected
+              ? `Multilingual AI (${conv.llmProvider}) · auto-detect`
+              : lang.chat === "demo"
+                ? "Demonstration assistant (fallback)"
+                : `${lang.english}: fallback mode`}
+          </p>
         </div>
         <LanguageSelector compact variant="dark" />
         {variant === "floating" && (
@@ -83,7 +89,12 @@ export function ChatPanel({ variant, onClose, onMinimize }: { variant: "floating
       </div>
 
       <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-thin px-3 py-3 space-y-3 bg-canvas/50" aria-live="polite">
-        <div className="rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900">{t("chat.demoLabel")}. {t("common.notEmergencyService")}</div>
+        <div className="rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900">
+          {conv.llmConnected
+            ? `Multilingual AI (${conv.llmProvider} · free tier) — human-supervised guidance.`
+            : `${t("chat.demoLabel")}.`}{" "}
+          {t("common.notEmergencyService")}
+        </div>
         {conv.messages.length === 0 && (
           <div className="px-1 pt-2">
             <p className="text-sm text-ink">{i18n.language === "hi" ? "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?" : "Hello! How can I help you?"}</p>
@@ -111,7 +122,8 @@ export function ChatPanel({ variant, onClose, onMinimize }: { variant: "floating
                 <div className={cn("mt-1 flex items-center gap-2 text-[10.5px]", m.role === "user" ? "text-white/60" : "text-muted")}>
                   {m.channel === "voice" && <Mic className="size-3" />}
                   {new Date(m.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-                  {m.provider && <span>· {m.provider.includes("demo") ? "demo response" : m.provider}</span>}
+                  {m.provider && <span>· {m.provider.includes("demo") ? "demo fallback" : m.provider}</span>}
+                  {m.detectedLanguage && <span>· {m.detectedLanguage}{m.isMixed ? " (mixed)" : ""}{m.languageSupport === "limited" ? " · limited" : m.languageSupport === "fallback" && m.role === "assistant" ? " · fallback" : ""}</span>}
                   {m.status === "error" && (
                     <button type="button" onClick={() => conv.retry(m.id)} className="inline-flex items-center gap-1 text-red-200 underline"><RotateCcw className="size-3" />{t("common.retry")}</button>
                   )}
@@ -172,7 +184,10 @@ export function ChatPanel({ variant, onClose, onMinimize }: { variant: "floating
         </form>
         {rec.error && rec.error !== "unsupported" && <p className="mt-1 text-[11px] text-critical">Microphone: {rec.error === "permission" ? "permission denied" : rec.error}. You can type instead.</p>}
         <div className="mt-1.5 flex items-center gap-2 text-[10.5px] text-muted">
-          <Badge tone="demo" className="text-[9.5px]">DEMO</Badge> Responses are deterministic; no paid AI provider is called.
+          <Badge tone={conv.llmConnected ? "success" : "demo"} className="text-[9.5px]">{conv.llmConnected ? "FREE TIER AI" : "DEMO"}</Badge>
+          {conv.llmConnected
+            ? `${conv.llmProvider} · auto-detects language; falls back to demo if unavailable.`
+            : "Responses are deterministic; no paid AI provider is called."}
         </div>
       </div>
     </section>

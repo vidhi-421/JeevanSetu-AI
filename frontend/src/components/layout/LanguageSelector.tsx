@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, languageByCode, type Language } from "@/i18n/languages";
 import { getRecentLanguages, setLanguage } from "@/i18n";
+import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 const COVERAGE = {
@@ -29,6 +30,7 @@ export function CapabilityChips({ lang }: { lang: Language }) {
 
 export function LanguageSelector({ compact, variant = "header", onChange }: { compact?: boolean; variant?: "header" | "dark" | "inline"; onChange?: (code: string) => void }) {
   const { i18n } = useTranslation();
+  const { syncLanguagePreference } = useSession();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const current = languageByCode(i18n.language);
@@ -46,6 +48,7 @@ export function LanguageSelector({ compact, variant = "header", onChange }: { co
 
   const choose = (code: string) => {
     setLanguage(code);
+    syncLanguagePreference(code);
     onChange?.(code);
     setOpen(false);
     setQ("");

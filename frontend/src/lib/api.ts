@@ -75,6 +75,37 @@ export const toSession = (t: TokenResponse): Session => ({
   refreshToken: t.refresh_token,
 });
 
+export interface ExtractedIncidentFields {
+  category?: string | null;
+  people_affected?: number | null;
+  people_trapped?: number | null;
+  injuries_reported?: boolean | null;
+  medical_assistance_required?: boolean | null;
+  vulnerable_groups?: string[];
+  location_hint?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  missing_information?: string[];
+}
+
+export interface ChatApiResponse {
+  conversation_id: string;
+  reply: string;
+  intent: string;
+  suggested_action: string | null;
+  sources: { id: string; title: string; content: string }[];
+  provider: string;
+  is_demo: boolean;
+  emergency_reminder?: string;
+  detected_language?: string;
+  detected_script?: string;
+  confidence?: number;
+  is_mixed_language?: boolean;
+  needs_clarification?: boolean;
+  extracted?: ExtractedIncidentFields;
+  language_support?: "supported" | "limited" | "fallback";
+}
+
 export const backendApi = {
   health: () => api<{ status: string; database: { status: string; dialect?: string }; demo_mode: boolean }>("/health"),
   login: (email: string, password: string) => api<TokenResponse>("/auth/login", { method: "POST", json: { email, password } }),
@@ -84,9 +115,9 @@ export const backendApi = {
   logout: (refresh_token?: string) => api("/auth/logout", { method: "POST", json: { refresh_token } }),
   updateMe: (body: { full_name?: string; phone?: string; preferred_language?: string }) => api<BackendUser>("/users/me", { method: "PATCH", json: body }),
   chat: (body: { message: string; language: string; channel: "text" | "voice"; conversation_id?: string }) =>
-    api<{ conversation_id: string; reply: string; intent: string; suggested_action: string | null; sources: { id: string; title: string; content: string }[]; provider: string; is_demo: boolean }>(
-      "/assistant/chat", { method: "POST", json: body }),
-  capabilities: () => api<Record<string, { provider: string | null; connected: boolean; note?: string }>>("/assistant/capabilities"),
+    api<ChatApiResponse>("/assistant/chat", { method: "POST", json: body }),
+  languages: () => api<{ code: string; english: string; native: string; scheduled: boolean; speech_bcp47: string | null; gemini_support: string; demo_offline: string; rtl: boolean }[]>("/assistant/languages"),
+  capabilities: () => api<Record<string, { provider: string | null; connected: boolean; note?: string; languages_total?: number }>>("/assistant/capabilities"),
   safety: () => api<{ id: string; topic: string; title: string; content: string }[]>("/assistant/safety"),
   createIncident: (body: Record<string, unknown>, idempotencyKey: string) =>
     api<{ id: string; status: string; recommended_priority: string }>("/incidents", { method: "POST", json: body, headers: { "Idempotency-Key": idempotencyKey } }),

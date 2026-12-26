@@ -30,7 +30,7 @@ export function ReportReviewDialog() {
     if (!draft) return;
     setForm({
       description: draft.description, category: draft.category, people: draft.peopleAffected?.toString() ?? "", trapped: draft.peopleTrapped?.toString() ?? "",
-      injuries: draft.injuries === null ? "unknown" : draft.injuries ? "yes" : "no", vulnerable: draft.vulnerable.join(", "), area: "",
+      injuries: draft.injuries === null ? "unknown" : draft.injuries ? "yes" : "no", vulnerable: draft.vulnerable.join(", "), area: draft.locationHint ?? "",
     });
     setPos(draft.lat && draft.lng ? [draft.lat, draft.lng] : null);
     setConfirm(false);

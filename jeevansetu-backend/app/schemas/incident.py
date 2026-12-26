@@ -9,12 +9,13 @@ from pydantic import BaseModel, Field
 from app.models.base_mixins import (
     AIProcessingStatus,
     DuplicateReviewStatus,
-    IncidentCategory,
     IncidentStatus,
+    IncidentCategory,
     PriorityLevel,
     VerificationStatus,
 )
 from app.schemas.common import ORMBase
+from app.services.languages import LANGUAGE_CODE_PATTERN
 
 
 class ImageAttachment(BaseModel):
@@ -28,7 +29,7 @@ class ImageAttachment(BaseModel):
 class IncidentCreateRequest(BaseModel):
     title: str = Field(..., min_length=3, max_length=200)
     description: str = Field(..., min_length=10, max_length=4000)
-    language: str = Field(default="en", pattern="^(en|hi|ta)$")
+    language: str = Field(default="en", pattern=LANGUAGE_CODE_PATTERN)
     category: IncidentCategory = IncidentCategory.OTHER
     people_affected: int | None = Field(default=None, ge=0, le=100000)
     people_trapped: int | None = Field(default=None, ge=0, le=100000)

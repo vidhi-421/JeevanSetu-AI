@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { backendApi, loadSession, saveSession, toSession, type Session } from "./api";
 import { useStore } from "@/data/store";
+import { setLanguage } from "@/i18n";
 
 const LOCAL_DEMO: Record<Session["role"], Omit<Session, "backend">> = {
   ADMIN: { role: "ADMIN", name: "Dr. A. Sharma", email: "admin.demo@example.com", userId: "local-admin" },
@@ -15,6 +16,7 @@ interface SessionCtx {
   signUp: (body: Parameters<typeof backendApi.register>[0]) => Promise<Session>;
   demoSignIn: (role: Session["role"]) => Promise<Session>;
   signOut: () => Promise<void>;
+  syncLanguagePreference: (code: string) => void;
 }
 
 const Ctx = createContext<SessionCtx | null>(null);
@@ -43,20 +45,31 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (session) actions.setActor(session.name);
   }, [session, actions]);
 
-  const commit = useCallback((s: Session) => {
+  const commit = useCallback((s: Session, preferredLang?: string) => {
     saveSession(s);
     setSession(s);
+    // Preserve local preference if already set; otherwise adopt backend user preference.
+    if (preferredLang && !localStorage.getItem("jeevansetu.language")) {
+      setLanguage(preferredLang);
+    }
     return s;
   }, []);
 
   const value: SessionCtx = {
     session,
     backendStatus,
-    signIn: async (email, password) => commit(toSession(await backendApi.login(email, password))),
-    signUp: async (body) => commit(toSession(await backendApi.register(body))),
+    signIn: async (email, password) => {
+      const tok = await backendApi.login(email, password);
+      return commit(toSession(tok), tok.user.preferred_language);
+    },
+    signUp: async (body) => {
+      const tok = await backendApi.register(body);
+      return commit(toSession(tok), tok.user.preferred_language);
+    },
     demoSignIn: async (role) => {
       try {
-        return commit(toSession(await backendApi.demoLogin(role)));
+        const tok = await backendApi.demoLogin(role);
+        return commit(toSession(tok), tok.user.preferred_language);
       } catch {
         // Backend unavailable: clearly-flagged local demonstration session, no server authority.
         return commit({ ...LOCAL_DEMO[role], backend: false });
@@ -66,6 +79,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (session?.backend) await backendApi.logout(session.refreshToken).catch(() => undefined);
       saveSession(null);
       setSession(null);
+    },
+    syncLanguagePreference: (code: string) => {
+      if (session?.backend) {
+        backendApi.updateMe({ preferred_language: code }).catch(() => undefined);
+      }
     },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

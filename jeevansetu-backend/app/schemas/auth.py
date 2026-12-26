@@ -5,6 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field
 
 from app.schemas.user import UserResponse
+from app.services.languages import LANGUAGE_CODE_PATTERN
 
 
 class RegisterRequest(BaseModel):
@@ -14,7 +15,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
     phone: str | None = Field(default=None, max_length=32)
-    preferred_language: str = Field(default="en", pattern="^(en|hi|ta)$")
+    preferred_language: str = Field(default="en", pattern=LANGUAGE_CODE_PATTERN)
 
 
 class LoginRequest(BaseModel):

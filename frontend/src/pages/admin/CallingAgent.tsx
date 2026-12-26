@@ -29,6 +29,21 @@ export default function CallingAgent() {
   useEffect(() => { setLink(call?.linkedIncidentId ?? ""); }, [call?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { stopRef.current = true; window.speechSynthesis?.cancel(); }, []);
 
+  // Detect script for browser speech synthesis read-back of simulated transcripts (no real telephony/recording).
+  const detectSpeechLang = (text: string) => {
+    if (/[\u0A80-\u0AFF]/.test(text)) return "gu-IN";
+    if (/[\u0980-\u09FF]/.test(text)) return "bn-IN";
+    if (/[\u0A00-\u0A7F]/.test(text)) return "pa-IN";
+    if (/[\u0B00-\u0B7F]/.test(text)) return "or-IN";
+    if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN";
+    if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN";
+    if (/[\u0C80-\u0CFF]/.test(text)) return "kn-IN";
+    if (/[\u0D00-\u0D7F]/.test(text)) return "ml-IN";
+    if (/[\u0600-\u06FF]/.test(text)) return "ur-IN";
+    if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
+    return "en-IN";
+  };
+
   // "Audio playback" of the simulated transcript using browser speech synthesis — no real recording exists.
   const play = () => {
     if (!call) return;
@@ -39,7 +54,7 @@ export default function CallingAgent() {
     const next = () => {
       const l = lines.shift();
       if (!l || stopRef.current) return setPlaying(false);
-      if (!speak(l.text, /[\u0900-\u097F]/.test(l.text) ? "hi-IN" : "en-IN", 1, { onEnd: next })) setPlaying(false);
+      if (!speak(l.text, detectSpeechLang(l.text), 1, { onEnd: next })) setPlaying(false);
     };
     next();
   };

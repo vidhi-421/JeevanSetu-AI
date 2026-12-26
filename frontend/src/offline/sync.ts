@@ -20,7 +20,7 @@ export async function syncDrafts(onSubmitted?: (draft: DraftRecord, backendId: s
         const p = await readDraft(draft);
         const res = await backendApi.createIncident(
           {
-            title: p.title, description: p.description, language: ["en", "hi", "ta"].includes(p.language) ? p.language : "en",
+            title: p.title, description: p.description, language: p.language || "en",
             category: p.category, people_affected: p.peopleAffected, people_trapped: p.peopleTrapped,
             injuries_reported: p.injuries, vulnerable_groups: p.vulnerable, latitude: p.lat, longitude: p.lng,
             location_description: p.area, contact_phone: p.contactPhone || undefined,

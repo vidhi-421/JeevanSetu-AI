@@ -107,6 +107,7 @@ export function VoiceAssistantView() {
             )}
             {state === "OFFLINE" && <Button className="mt-3" variant="danger" onClick={() => navigate(session?.role === "CITIZEN" ? "/citizen/report" : "/admin/incidents?create=1")}>Use text emergency report</Button>}
             {!speechRecognitionSupported() && <p className="mt-2 text-xs text-muted">Speech recognition is not supported in this browser — use the keyboard input below.</p>}
+            {speechRecognitionSupported() && !lang.speech && <p className="mt-2 text-xs text-warning">Browser speech locale unavailable for {lang.english} — using en-IN fallback or type below.</p>}
           </div>
 
           <div className="mt-6 flex items-center gap-3">

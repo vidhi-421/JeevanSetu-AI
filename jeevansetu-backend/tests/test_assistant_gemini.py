@@ -56,12 +56,12 @@ def _patch_async_client(monkeypatch: pytest.MonkeyPatch, behavior: Any) -> list[
 def test_capabilities_reflect_gemini_config(client, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "GEMINI_ENABLED", False)
     off = client.get("/api/v1/assistant/capabilities").json()
-    assert off["llm"] == {"provider": "demo-deterministic", "connected": False}
+    assert off["llm"] == {"provider": "demo-deterministic", "connected": False, "languages_total": 38}
     assert off["telephony"] == {"provider": None, "connected": False}
 
     _enable_gemini(monkeypatch)
     on = client.get("/api/v1/assistant/capabilities").json()
-    assert on["llm"] == {"provider": "gemini-3.5-flash-lite", "connected": True}
+    assert on["llm"] == {"provider": "gemini-3.5-flash-lite", "connected": True, "languages_total": 38}
 
 
 def test_gemini_provider_success_uses_header_and_persists_history(
