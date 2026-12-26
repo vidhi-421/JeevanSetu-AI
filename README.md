@@ -1,6 +1,4 @@
-<div align="center">
-
-![JeevanSetu AI — AI-Powered Flood Intelligence & Rescue Coordination](docs/images/banner.jpg)
+![JeevanSetu AI — AI-Powered Flood Intelligence & Rescue Coordination](./docs/images/banner.jpg)
 
 # JeevanSetu AI
 
@@ -10,12 +8,10 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-Async%20REST%20%2B%20WS-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-Geospatial-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Server--Side%20AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![Pytest](https://img.shields.io/badge/Pytest-19%20Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](jeevansetu-backend/tests)
-[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](jeevansetu-backend/docker-compose.yml)
+[![Pytest](https://img.shields.io/badge/Pytest-19%20Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](./jeevansetu-backend/tests)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](./jeevansetu-backend/docker-compose.yml)
 
 [Architecture](#architecture--workflow) · [Screenshots](#platform-previews) · [Capabilities](#key-capabilities) · [Quick Start](#quick-start) · [Documentation](#documentation)
-
-</div>
 
 ---
 
@@ -40,7 +36,7 @@
 
 > Concept preview illustrating how the independently developed React.js PWA consumes JeevanSetu AI's live `/api/v1/maps/incidents` GeoJSON, `/api/v1/analytics/*`, and `/ws` WebSocket streams.
 
-![JeevanSetu AI Flood Intelligence Dashboard Concept](docs/images/dashboard-concept.jpg)
+![JeevanSetu AI Flood Intelligence Dashboard Concept](./docs/images/dashboard-concept.jpg)
 
 ---
 
@@ -48,7 +44,7 @@
 
 Captured directly from the live FastAPI `app.openapi()` specification:
 
-![JeevanSetu AI OpenAPI v1 Endpoint Surface](docs/images/api-endpoints.png)
+![JeevanSetu AI OpenAPI v1 Endpoint Surface](./docs/images/api-endpoints.png)
 
 ---
 
@@ -56,7 +52,7 @@ Captured directly from the live FastAPI `app.openapi()` specification:
 
 Verified against the isolated Pytest suite (`19 passed`), `/health`, and `/api/v1/maps/incidents` (which intentionally strips `contact_name`, `contact_phone`, and `reporter_id` from public map payloads):
 
-![JeevanSetu AI Backend Verification and Pytest Results](docs/images/verification-tests.png)
+![JeevanSetu AI Backend Verification and Pytest Results](./docs/images/verification-tests.png)
 
 ---
 
@@ -195,8 +191,4 @@ pytest -v
 
 ---
 
-<div align="center">
-
 Built for national-level hackathon evaluation · Human-Supervised Flood Intelligence
-
-</div>
