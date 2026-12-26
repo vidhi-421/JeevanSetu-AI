@@ -1,65 +1,121 @@
+<div align="center">
+
+![JeevanSetu AI — AI-Powered Flood Intelligence & Rescue Coordination](docs/images/banner.jpg)
+
 # JeevanSetu AI
 
 **AI-Powered Flood Intelligence and Rescue Coordination Platform**
 
-JeevanSetu AI is a human-supervised decision-support platform that transforms citizen-submitted flood emergency reports into structured, prioritized, geolocated incidents—helping coordinators detect possible duplicates, verify emergencies, and dispatch rescue teams in real time.
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Async%20REST%20%2B%20WS-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-Geospatial-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Server--Side%20AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Pytest](https://img.shields.io/badge/Pytest-19%20Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](jeevansetu-backend/tests)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](jeevansetu-backend/docker-compose.yml)
 
-> [!IMPORTANT]
-> **Human-Supervised Safety Principles**
-> - Emergency verification, duplicate confirmation, priority overrides, and rescue-team dispatch **always remain under authorized human control**.
-> - Potential duplicate reports are **never automatically merged**.
-> - The priority scoring engine is a **prototype decision-support model**, not an officially validated emergency triage standard.
-> - Missing information is **never treated as evidence of safety**.
-> - The flood-safety assistant answers **only from a curated knowledge base** and never fabricates live evacuation routes or shelter availability.
-> - Simulated demo data is explicitly flagged (`is_simulated=true`).
+[Architecture](#architecture--workflow) · [Screenshots](#platform-previews) · [Capabilities](#key-capabilities) · [Quick Start](#quick-start) · [Documentation](#documentation)
+
+</div>
 
 ---
 
-## Repository Structure
+## Overview
+
+**JeevanSetu AI** is a human-supervised decision-support backend built for rapid flood emergency response. It converts unstructured citizen emergency reports (in English, Hindi, or Tamil) into structured, geolocated, explainably prioritized incident records—helping coordinators identify potential duplicate reports, verify emergencies, and dispatch rescue teams and relief supplies in real time.
+
+> [!IMPORTANT]
+> **Human-Supervised Safety & Governance Principles**
+> - **Human-in-the-Loop Control:** Emergency verification, duplicate confirmation, priority overrides, and rescue-team dispatch **always remain under authorized human coordinator control**.
+> - **No Auto-Merging:** Potential duplicate reports are surfaced with similarity evidence for human review and are **never automatically merged**.
+> - **Transparent Priority Scoring:** The rule-based priority engine is a **prototype decision-support model** (not an officially validated emergency triage standard). Missing information is **never treated as evidence of safety**.
+> - **Grounded Safety Guidance:** The flood-safety assistant answers **strictly from a curated knowledge base** and never fabricates live evacuation routes or shelter availability.
+> - **Resilient Outage Fallback:** If Google Gemini is unavailable, citizen emergency reports are preserved intact and routed to manual human review.
+> - **Simulated Demo Data:** All seeded demo incidents are explicitly flagged (`is_simulated=true`).
+
+---
+
+## Platform Previews
+
+### 1. Coordinator Operations Dashboard *(React PWA Integration Target)*
+
+> Concept preview illustrating how the independently developed React.js PWA consumes JeevanSetu AI's live `/api/v1/maps/incidents` GeoJSON, `/api/v1/analytics/*`, and `/ws` WebSocket streams.
+
+![JeevanSetu AI Flood Intelligence Dashboard Concept](docs/images/dashboard-concept.jpg)
+
+---
+
+### 2. OpenAPI v1 Endpoint Surface *(59 Endpoints Across 12 Modules)*
+
+Captured directly from the live FastAPI `app.openapi()` specification:
+
+![JeevanSetu AI OpenAPI v1 Endpoint Surface](docs/images/api-endpoints.png)
+
+---
+
+### 3. Live Verification, Health Check & Privacy-Safe GeoJSON
+
+Verified against the isolated Pytest suite (`19 passed`), `/health`, and `/api/v1/maps/incidents` (which intentionally strips `contact_name`, `contact_phone`, and `reporter_id` from public map payloads):
+
+![JeevanSetu AI Backend Verification and Pytest Results](docs/images/verification-tests.png)
+
+---
+
+## Architecture & Workflow
+
+```mermaid
+flowchart LR
+    A[Citizen Report<br/>EN / HI / TA] --> B[Google Gemini AI<br/>Server-Side Extraction]
+    B -->|Success| C[Structured Incident<br/>Pydantic v2 Validated]
+    B -->|Outage Fallback| C2[Preserved Report<br/>REVIEW_REQUIRED]
+    C --> D[Duplicate Detector<br/>Geo + Time + Text]
+    C2 --> D
+    D --> E[Explainable Priority<br/>Rule-Based Prototype]
+    E --> F{Human Coordinator<br/>Verify / Override}
+    F -->|Verified| G[Rescue Team Assigned]
+    G --> H[Team Acknowledged<br/>& Live Tracking WS]
+    H --> I[Incident Resolved]
+```
+
+### Repository Structure
 
 ```text
 Jeevansetu AI/
+├── docs/
+│   └── images/                  # README banner, concept dashboard, and live API screenshots
 ├── jeevansetu-backend/          # FastAPI + PostGIS + Gemini AI backend
-│   ├── app/                     # Routers, models, schemas, services, WebSockets, middleware
-│   ├── migrations/              # Async Alembic migrations (PostgreSQL + PostGIS)
-│   ├── scripts/                 # Clearly labelled simulated demo data seeder
-│   ├── tests/                   # Pytest unit & integration suite (mocked Gemini)
+│   ├── app/
+│   │   ├── api/                 # Versioned REST v1 routers & RBAC dependencies
+│   │   ├── core/                # Config, database, JWT/Argon2 security, rate limits, errors
+│   │   ├── middleware/          # X-Request-ID & structured HTTP request logging
+│   │   ├── models/              # 11 normalized SQLAlchemy 2.0 ORM tables
+│   │   ├── schemas/             # Strict Pydantic v2 request/response contracts
+│   │   ├── services/            # Gemini AI, duplicates, priority, rescue ops, resources
+│   │   ├── utils/               # Geospatial Haversine/GeoJSON helpers & validators
+│   │   └── websocket/           # Authenticated role-filtered WebSocket ConnectionManager
+│   ├── migrations/              # Async Alembic migrations (PostGIS + GiST indexes)
+│   ├── scripts/                 # Clearly labelled SIMULATED demo data seeder
+│   ├── tests/                   # 19 Pytest unit & integration tests (mocked Gemini)
 │   ├── Dockerfile
-│   ├── docker-compose.yml       # PostgreSQL/PostGIS + API stack
+│   ├── docker-compose.yml       # PostGIS 16 + FastAPI stack
 │   ├── FRONTEND_INTEGRATION.md  # Complete React.js PWA integration contract
-│   ├── postman_collection.json  # Ready-to-import Postman API collection
+│   ├── postman_collection.json  # Ready-to-import Postman collection
 │   └── README.md                # Detailed backend documentation & ER diagram
 └── README.md
 ```
 
 ---
 
-## End-to-End Workflow
-
-```text
-Citizen Report
-   → Google Gemini AI Extraction (English / Hindi / Tamil)
-   → Structured Incident Record
-   → Potential Duplicate Detection (Geo + Time + Text Similarity)
-   → Explainable Priority Recommendation (Rule-Based Prototype)
-   → Human Coordinator Verification
-   → Rescue-Team Assignment
-   → Team Acknowledgement
-   → Real-Time Response Tracking (WebSockets)
-   → Incident Resolution
-```
-
----
-
 ## Key Capabilities
 
-- **Role-Based Security:** JWT authentication with Argon2 password hashing, rotating refresh tokens, revocation on logout, audit logging, and strict `CITIZEN`, `RESCUE_TEAM`, and `ADMIN` authorization.
-- **Flood Incident Management:** Full validated status lifecycle, update history, ownership isolation, and magic-byte-validated image uploads (`JPEG`/`PNG`/`WebP`).
-- **Google Gemini AI (Server-Side Only):** Structured JSON extraction (Pydantic v2 validated), factual coordinator summaries distinguishing reported vs. verified info, `en`/`hi`/`ta` translation preserving original reports, and retrieval-grounded flood-safety Q&A with safe outage fallbacks.
-- **Geospatial Intelligence:** PostgreSQL + PostGIS (`GEOGRAPHY(POINT, 4326)` with GiST indexes), proximity search, bounding-box filtering, and privacy-safe RFC 7946 GeoJSON for Leaflet maps.
-- **Duplicate Detection:** 3-signal scoring (proximity + time window + optional Sentence Transformers or TF-IDF/Jaccard hybrid) queued for human review.
-- **Rescue & Relief Operations:** Team management, human-gated dispatch, acknowledgement/completion tracking, atomic inventory allocation preventing negative stock, and coordinator KPI analytics.
-- **Real-Time Communication:** Authenticated WebSocket stream (`/ws?token=<JWT>`) with role- and user-filtered event broadcasts.
+| Module | Highlights |
+|---|---|
+| **Authentication & RBAC** | Argon2id password hashing, JWT access tokens + rotating refresh tokens with DB revocation, audit logging, and strict `CITIZEN`, `RESCUE_TEAM`, and `ADMIN` guards |
+| **Incident Management** | Validated finite-state lifecycle (`REPORTED` → `AI_PROCESSED` / `REVIEW_REQUIRED` → `VERIFIED` → `ASSIGNED` → `TEAM_ACKNOWLEDGED` → `IN_PROGRESS` → `RESOLVED`), update history, and magic-byte-validated image uploads (`JPEG`/`PNG`/`WebP`) |
+| **Google Gemini AI** | Server-side REST integration for structured JSON extraction, reported-vs-verified coordinator summaries, `en`/`hi`/`ta` translation preserving original text, and retrieval-grounded flood-safety Q&A |
+| **Duplicate Detection** | 3-signal similarity (`PostGIS ST_DWithin` / Haversine + time window + optional Sentence Transformers or TF-IDF/Jaccard hybrid) queued for human review |
+| **Explainable Priority** | Deterministic, configurable scoring across trapped counts, injuries, medical needs, vulnerable groups, and flood hazard indicators with explicit unknown-field tracking |
+| **Rescue & Relief Ops** | Team availability tracking, human-gated dispatch, acknowledgement/completion syncing, atomic inventory allocation preventing negative stock, and coordinator KPI analytics |
+| **Geospatial & Real-Time** | PostGIS `GEOGRAPHY(POINT, 4326)` with GiST indexes, bounding-box queries, privacy-safe RFC 7946 GeoJSON for Leaflet, and authenticated `/ws?token=<JWT>` WebSockets |
 
 ---
 
@@ -67,21 +123,20 @@ Citizen Report
 
 | Layer | Technology |
 |---|---|
-| Backend Framework | Python 3.12+, FastAPI, Uvicorn |
-| Database | PostgreSQL + PostGIS (SQLite fallback for quick local dev/tests) |
-| ORM & Migrations | SQLAlchemy 2.0 (async), GeoAlchemy2, Alembic |
-| Validation | Pydantic v2 |
-| AI Provider | Google Gemini API (server-side REST via `httpx`) |
-| Auth & Security | PyJWT, Argon2 (`argon2-cffi`), sliding-window rate limiting |
-| Real-Time | FastAPI WebSockets |
-| Testing | Pytest + pytest-asyncio |
-| Deployment | Docker & Docker Compose (Render / Railway compatible) |
+| **Language & Framework** | Python 3.12+, FastAPI, Uvicorn |
+| **Database & Geospatial** | PostgreSQL 16 + PostGIS 3.4 (SQLite fallback for local dev/tests) |
+| **ORM & Migrations** | SQLAlchemy 2.0 (async), GeoAlchemy2, Alembic |
+| **Validation** | Pydantic v2 |
+| **AI Provider** | Google Gemini API (server-side REST via `httpx`) |
+| **Security** | PyJWT, Argon2 (`argon2-cffi`), sliding-window rate limiting |
+| **Real-Time** | FastAPI WebSockets |
+| **Testing & Containers** | Pytest, `pytest-asyncio`, Docker & Docker Compose |
 
 ---
 
 ## Quick Start
 
-### Option A: Docker Compose (PostgreSQL + PostGIS)
+### Option A: Docker Compose *(PostgreSQL + PostGIS — Recommended)*
 
 ```bash
 cd jeevansetu-backend
@@ -90,7 +145,9 @@ cp .env.example .env
 docker compose up --build
 ```
 
-### Option B: Local Python (SQLite Quick Dev)
+The container automatically runs `alembic upgrade head` and starts the API on `http://localhost:8000`.
+
+### Option B: Local Python *(SQLite Quick Dev)*
 
 ```bash
 cd jeevansetu-backend
@@ -102,8 +159,7 @@ python -m venv .venv
 
 pip install -r requirements.txt
 
-# Run with SQLite for local development
-# (Windows PowerShell)
+# Configure local SQLite environment (Windows PowerShell)
 $env:DATABASE_URL="sqlite+aiosqlite:///./jeevansetu_dev.db"
 $env:ENVIRONMENT="development"
 $env:JWT_SECRET_KEY="replace-with-a-random-32-plus-char-secret"
@@ -116,8 +172,10 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 - **Swagger UI:** `http://localhost:8000/docs`
+- **ReDoc:** `http://localhost:8000/redoc`
 - **Health Check:** `http://localhost:8000/health`
-- **Base API Prefix:** `http://localhost:8000/api/v1`
+- **REST API Base:** `http://localhost:8000/api/v1`
+- **WebSocket:** `ws://localhost:8000/ws?token=<ACCESS_TOKEN>`
 
 ### Running Tests
 
@@ -126,19 +184,19 @@ cd jeevansetu-backend
 pytest -v
 ```
 
-Tests run against an isolated temporary SQLite database with mocked Gemini responses—no live database or paid API key required.
-
 ---
 
-## Documentation Links
+## Documentation
 
-- [Backend Documentation & ER Diagram](jeevansetu-backend/README.md)
+- [Backend Architecture, ER Diagram & Deployment Guide](jeevansetu-backend/README.md)
 - [React.js PWA Frontend Integration Contract](jeevansetu-backend/FRONTEND_INTEGRATION.md)
-- [Postman Collection](jeevansetu-backend/postman_collection.json)
-- [Environment Template](jeevansetu-backend/.env.example)
+- [Postman Collection (Import-Ready)](jeevansetu-backend/postman_collection.json)
+- [Environment Configuration Template](jeevansetu-backend/.env.example)
 
 ---
 
-## License
+<div align="center">
 
-Developed for hackathon demonstration purposes.
+Built for national-level hackathon evaluation · Human-Supervised Flood Intelligence
+
+</div>
