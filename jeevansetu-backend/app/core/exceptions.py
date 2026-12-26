@@ -72,7 +72,7 @@ class InvalidStatusTransitionException(AppException):
     def __init__(self, current_status: str, target_status: str) -> None:
         super().__init__(
             message=f"Invalid status transition from {current_status} to {target_status}",
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             code="INVALID_STATUS_TRANSITION",
             details={"current_status": current_status, "target_status": target_status},
         )
@@ -161,7 +161,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             )
         return _error_response(
             request=request,
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             code="VALIDATION_ERROR",
             message="Request validation failed",
             details=sanitized_errors,
