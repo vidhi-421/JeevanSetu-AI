@@ -1,6 +1,20 @@
 # JeevanSetu AI — Human-Centric Flood Intelligence & Rescue Coordination
 
-India-first platform connecting citizens, command centers, and rescue teams during floods.
+**AI-Powered Flood Intelligence and Rescue Coordination Platform** — connecting citizens, command centers, and rescue teams during floods across India.
+
+[![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?style=for-the-badge&logo=react&logoColor=142D38)](https://react.dev/)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Async%20REST-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-Geospatial-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/)
+[![Pytest](https://img.shields.io/badge/Pytest-8%20Passed-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](./jeevansetu-backend/tests)
+
+[Overview](#overview) · [Stack & Structure](#stack--repository-structure) · [Workflow](#end-to-end-incident-workflow) · [Quick Start](#quick-start) · [Experiences](#experiences) · [Documentation](#documentation--remaining-requirements)
+
+---
+
+## Overview
+
+**JeevanSetu AI** is a human-supervised, full-stack decision-support platform built for rapid flood emergency response. It pairs an India-first React 19 Progressive Web App (PWA) with an async FastAPI backend to help citizens submit structured emergency reports (online or offline), surface potential duplicate reports, generate explainable priority recommendations, and support authorized coordinators and rescue teams in verifying emergencies and managing dispatch and relief supplies.
 
 > [!IMPORTANT]
 > **JeevanSetu AI does not replace official emergency services. In immediate danger, call 112.**
@@ -8,6 +22,8 @@ India-first platform connecting citizens, command centers, and rescue teams duri
 > - **No Auto-Merging:** Potential duplicate reports are surfaced with similarity evidence for human review and are never automatically merged.
 > - **Transparent Priority Scoring:** The rule-based priority engine is a prototype decision-support model, not an officially validated emergency triage standard. Missing information is never treated as evidence of safety.
 > - **Grounded Safety Guidance:** The flood-safety assistant answers from a curated general safety knowledge base and never fabricates live evacuation routes or shelter availability.
+
+---
 
 ## Stack & Repository Structure
 
@@ -45,6 +61,23 @@ JeevanSetu-AI/
 │   └── requirements.txt       # Python dependencies
 └── README.md
 ```
+
+---
+
+## End-to-End Incident Workflow
+
+```mermaid
+flowchart LR
+    A[Citizen Report] --> B[Rule-Based Priority<br/>& Unknown Tracking]
+    B --> C[Duplicate Candidate<br/>Detection]
+    C --> D{Human Coordinator<br/>Verify / Override}
+    D -->|Verified| E[Rescue Team Assigned]
+    E --> F[Team Acknowledged<br/>& In Progress]
+    F --> G[Mission Completed]
+    G --> H[Admin Confirms<br/>Resolution]
+```
+
+---
 
 ## Quick Start
 
@@ -99,6 +132,8 @@ cd jeevansetu-backend && .venv/bin/python -m pytest -v
 cd jeevansetu-backend; .\.venv\Scripts\python.exe -m pytest -v
 ```
 
+---
+
 ## Experiences
 
 - **Public website** — Home, About, How It Works, Features, Safety Guidelines, Contact, Sign In / Sign Up, Forgot / Reset Password.
@@ -106,22 +141,13 @@ cd jeevansetu-backend; .\.venv\Scripts\python.exe -m pytest -v
 - **Citizen Emergency Portal** — Dashboard, Report Emergency (text, voice note, photo, GPS/map, preview, confirm), My Reports with status tracking, Relief Shelters, AI Chatbot, Voice Assistant, Safety Guidelines, Offline Drafts, Profile.
 - **Rescue Team Portal** — Dashboard, Assigned Missions, Mission Details (map, route, status, resource requests, outcome), Map, Requests, History, Profile.
 
+---
+
 ## Design System
 
 Deep Ocean Teal tokens are defined in `frontend/src/styles.css` (`@theme`): gradient `#142D38 → #1D444E → #285C63`, accent `#6FA8AD`, canvas `#F4F7F7`, borders `#DCE5E7`, text `#172B36` / `#64748B`, critical `#DC2626`, warning `#D97706`, success `#15803D`. Typography uses Poppins for headings, system sans-serif for body text, and Noto fallbacks for Indian scripts. Shared primitives live in `frontend/src/components/ui`.
 
-## End-to-End Incident Workflow
-
-```mermaid
-flowchart LR
-    A[Citizen Report] --> B[Rule-Based Priority<br/>& Unknown Tracking]
-    B --> C[Duplicate Candidate<br/>Detection]
-    C --> D{Human Coordinator<br/>Verify / Override}
-    D -->|Verified| E[Rescue Team Assigned]
-    E --> F[Team Acknowledged<br/>& In Progress]
-    F --> G[Mission Completed]
-    G --> H[Admin Confirms<br/>Resolution]
-```
+---
 
 ## Data Honesty
 
@@ -130,6 +156,8 @@ flowchart LR
 - No paid AI provider, telephony, speech, translation, vision, email, or SMS provider is connected. The chatbot uses deterministic demonstration responses; call records and image detections are labelled samples.
 - Flood-zone polygons are simulated. Straight-line routes are estimates and never presented as safe routes.
 
+---
+
 ## Languages
 
 38 language options (all 22 scheduled Indian languages plus English, Hinglish, and 14 regional languages) are configured in `frontend/src/i18n/languages.ts` with separate capability flags for interface, chat, and speech:
@@ -137,18 +165,26 @@ flowchart LR
 - **Partial UI:** Gujarati, Marathi, Bengali, Tamil, Telugu, Urdu (RTL)
 - **Planned UI:** Remaining languages fall back to English
 
+---
+
 ## Environment Variables
 
-- **Backend:** See `jeevansetu-backend/.env.example` (all settings have safe defaults for local development).
+- **Backend:** See [`jeevansetu-backend/.env.example`](./jeevansetu-backend/.env.example) (all settings have safe defaults for local development).
 - **Frontend:** `BACKEND_URL` controls the Vite dev/preview proxy target (defaults to `http://127.0.0.1:8000`). No secrets belong in frontend code or env vars.
 - Never commit `.env` files.
 
+---
+
 ## Documentation & Remaining Requirements
 
-- [Backend Architecture, ER Diagram & API Reference](jeevansetu-backend/README.md)
+- [Backend Architecture, ER Diagram & API Reference](./jeevansetu-backend/README.md)
 - **Not yet implemented / planned:**
   - Alembic `migrations/` directory (referenced by `alembic.ini`) for production PostgreSQL deployments.
   - `Dockerfile` and `docker-compose.yml` for containerized PostgreSQL + PostGIS deployment.
   - Authenticated WebSocket push updates (`/ws`), Redis-backed rate limiting, and persistent object storage (e.g., S3/R2) for uploaded media.
   - Live AI/external provider integrations (Google Gemini, email/password reset, SMS/push, telephony, cloud STT/TTS, translation, vision).
   - Full UI translations for partial/planned languages and a dedicated production map tile provider (OpenStreetMap public tiles are for light use only).
+
+---
+
+Built for national-level hackathon evaluation · Human-Supervised Flood Intelligence
