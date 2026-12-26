@@ -105,6 +105,8 @@ _DEVANAGARI_HINTS: dict[str, tuple[str, ...]] = {
     "sa": ("अस्ति", "सन्ति", "सहायताम्", "जलप्लावनम्", "गृहे", "रक्षतु", "मम", "अहम्"),
     "mai": ("अछि", "छी", "हमर", "हमरा", "बाढ़ि", "मदति", "बचाउ", "कतेक"),
     "bho": ("बा", "बानी", "हमार", "हमके", "बाढ़", "बचाव", "रउआ", "काहाँ"),
+    "mag": ("गेल", "हमर", "बाढ़", "बचाव"),
+    "hne": ("मोर", "गे", "बाढ़"),
     "doi": ("ऐ", "नें", "साढ़े", "तुस"),
     "kok": ("आसा", "म्हजो", "उदक", "मजत"),
     "brx": ("दं", "आं", "दै", "हेफाजाब"),
@@ -307,7 +309,7 @@ def detect_language(text: str, preferred_lang: str = "en") -> LanguageDetection:
         if best_hits >= 1 and eng_score <= 1:
             return LanguageDetection(best_lang, "roman", 0.55, "roman-lexicon", is_mixed=is_mixed, needs_clarification=len(tokens) <= 2)
 
-    if eng_score >= 2 or (eng_score >= 1 and len(tokens) >= 2):
+    if eng_score >= 2 or (eng_score >= 1 and len(tokens) >= 2 and pref in ("en", "hi", "hinglish")):
         return LanguageDetection("en", "roman", 0.82 if eng_score >= 2 else 0.65, "english")
 
     # Very short/ambiguous Latin input (e.g. "ok", "123", unknown spelling/dialect).
@@ -367,6 +369,19 @@ def extract_gps(text: str) -> tuple[float | None, float | None]:
     if -90.0 <= lat <= 90.0 and -180.0 <= lng <= 180.0:
         return lat, lng
     return None, None
+
+
+_VALID_URGENCY = frozenset({"CRITICAL", "HIGH", "MEDIUM", "LOW"})
+
+_RESOURCE_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("boat", ("boat", "inflatable", "nav", "naav", "नाव", "નૌકા", "बोट", "বোট", "படகு", "పడవ", "ದೋಣಿ", "ബോട്ട്", "کشتی")),
+    ("ambulance", ("ambulance", "एम्बुलेंस", "એમ્બ્યુલન્સ", "অ্যাম্বুলেন্স", "ஆம்புலன்ஸ்", "ఆంబులెన్స్", "ಆಂಬ್ಯುಲೆನ್ಸ್", "ആംബുലൻസ്", "ایمبولینس")),
+    ("medical kit", ("medical", "medicine", "doctor", "injur", "bleed", "दवा", "डॉक्टर", "घायल", "દવા", "ઈજા", "મருத்துவ", "மருத்துவ", "మందు", "ಔಷಧ")),
+    ("life jackets", ("life jacket", "jacket", "deep water", "drown", "डूब", "ડૂબ", "लाइफ जैकेट")),
+    ("drinking water", ("drinking water", "water shortage", "thirst", "पीने का पानी", "પીવાનું પાણી", "পানীয় জল", "குடிநீர்", "తాగునీరు")),
+    ("food supplies", ("food", "ration", "hungry", "khana", "खाना", "રાશન", "ભોજન", "अन्न", "খাবার", "உணவு", "ఆహారం", "ಆಹಾರ", "ഭക്ഷണം", "کھانا")),
+    ("evacuation vehicle", ("evacuat", "bus", "truck", "rescue vehicle", "निकाल", "બહાર કાઢ", "बाहेर काढा")),
+)
 
 
 def extract_emergency_fields(text: str) -> dict[str, Any]:
@@ -431,6 +446,37 @@ def extract_emergency_fields(text: str) -> dict[str, Any]:
         category = "OTHER"
 
     lat, lng = extract_gps(norm)
+    required_resources = [res for res, pats in _RESOURCE_PATTERNS if has(*pats)]
+    if trapped_flag and "boat" not in required_resources:
+        required_resources.append("boat")
+    if medical and "medical kit" not in required_resources:
+        required_resources.append("medical kit")
+
+    urgency_indicators: list[str] = []
+    if trapped_flag:
+        urgency_indicators.append("people trapped")
+    if injuries:
+        urgency_indicators.append("injuries reported")
+    if medical:
+        urgency_indicators.append("medical assistance requested")
+    if vulnerable:
+        urgency_indicators.append("vulnerable individuals present")
+    if has("urgent", "immediately", "asap", "turant", "jaldi", "foran", "तुरंत", "તાત્કાલિક", "तातडीने", "জরুরি", "உடனே", "తక్షణ", "ತುರ್ತು", "അടിയന്തരം", "فوری", "rising fast", "danger"):
+        urgency_indicators.append("immediate danger / rising water")
+
+    if (trapped_flag and (injuries or medical or vulnerable or (people is not None and people >= 4))) or (
+        injuries and medical
+    ):
+        urgency_level: str | None = "CRITICAL"
+    elif trapped_flag or injuries or medical or category == "EVACUATION_NEEDED" or (vulnerable and category == "RESIDENTIAL_FLOODING"):
+        urgency_level = "HIGH"
+    elif category in ("RESIDENTIAL_FLOODING", "SUPPLY_SHORTAGE", "INFRASTRUCTURE_DAMAGE"):
+        urgency_level = "MEDIUM"
+    elif category == "WATERLOGGING":
+        urgency_level = "LOW"
+    else:
+        urgency_level = None
+
     missing: list[str] = []
     if people is None:
         missing.append("number of people")
@@ -446,6 +492,9 @@ def extract_emergency_fields(text: str) -> dict[str, Any]:
         "injuries_reported": injuries,
         "medical_assistance_required": medical,
         "vulnerable_groups": vulnerable,
+        "urgency_level": urgency_level,
+        "urgency_indicators": urgency_indicators,
+        "required_resources": required_resources,
         "location_hint": None,
         "latitude": lat,
         "longitude": lng,
@@ -479,6 +528,20 @@ def sanitize_extracted(raw: dict[str, Any] | None, source_text: str) -> dict[str
         cleaned = [str(x).strip()[:60] for x in vg if str(x).strip()]
         if cleaned:
             out["vulnerable_groups"] = list(dict.fromkeys([*out["vulnerable_groups"], *cleaned]))
+
+    urg = raw.get("urgency_level")
+    if isinstance(urg, str) and urg.upper() in _VALID_URGENCY:
+        # Never downgrade a higher deterministic urgency assessment.
+        rank = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
+        if out["urgency_level"] is None or rank[urg.upper()] >= rank[out["urgency_level"]]:
+            out["urgency_level"] = urg.upper()
+
+    for list_key in ("urgency_indicators", "required_resources"):
+        vals = raw.get(list_key)
+        if isinstance(vals, list):
+            cleaned_list = [str(x).strip()[:60] for x in vals if str(x).strip()]
+            if cleaned_list:
+                out[list_key] = list(dict.fromkeys([*out[list_key], *cleaned_list]))[:8]
 
     loc = raw.get("location_hint")
     if isinstance(loc, str) and loc.strip():

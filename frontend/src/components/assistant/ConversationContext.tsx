@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { backendApi, type ChatApiResponse, type ExtractedIncidentFields } from "@/lib/api";
 import { localDemoReply } from "@/lib/demoAssistant";
@@ -69,6 +69,7 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ChatMessage[]>(saved?.messages ?? []);
   const [conversationId, setConversationId] = useState<string | undefined>(saved?.conversationId);
   const [pending, setPending] = useState(false);
+  const inFlightRef = useRef(false);
   const [draft, setDraft] = useState<ReportDraft | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [llmProvider, setLlmProvider] = useState<string | null>(null);
@@ -118,7 +119,8 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
 
   const send: ConversationCtx["send"] = useCallback(
     async (text, channel = "text", extra) => {
-      if (!text.trim()) return null;
+      if (!text.trim() || inFlightRef.current) return null;
+      inFlightRef.current = true;
       const user: ChatMessage = { id: mkId(), role: "user", text, channel, at: new Date().toISOString(), ...extra };
       setMessages((m) => [...m, user]);
       setPending(true);
@@ -144,6 +146,7 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
         setMessages((m) => m.map((x) => (x.id === user.id ? { ...x, status: "error" } : x)));
         return null;
       } finally {
+        inFlightRef.current = false;
         setPending(false);
       }
     },

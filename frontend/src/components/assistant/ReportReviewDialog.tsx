@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, CloudOff, Loader2, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ export function ReportReviewDialog() {
   const [pos, setPos] = useState<[number, number] | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const submittingRef = useRef(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
 
   useEffect(() => {
@@ -39,21 +40,26 @@ export function ReportReviewDialog() {
 
   const close = () => setDraft(null);
   const submit = async () => {
-    if (!pos) return;
+    if (!pos || submittingRef.current) return;
+    submittingRef.current = true;
     setBusy(true);
-    const res = await submitReport(
-      {
-        title: `${titleCase(form.category)} reported via assistant`, description: form.description || "Reported via JeevanSetu assistant", language: i18n.language,
-        category: form.category, area: form.area || "Location shared by citizen", lat: pos[0], lng: pos[1],
-        peopleAffected: form.people ? +form.people : null, peopleTrapped: form.trapped ? +form.trapped : null,
-        injuries: form.injuries === "unknown" ? null : form.injuries === "yes", vulnerable: form.vulnerable.split(",").map((s) => s.trim()).filter(Boolean),
-        source: draft?.hasVoice ? "voice" : "chatbot", regionId, hasImage: draft?.hasImage, hasVoice: draft?.hasVoice,
-      },
-      actions.createIncident,
-    );
-    setBusy(false);
-    setResult(res);
-    addSystem(`${res.state === "SUBMITTED" ? "✓" : "•"} ${res.message}`);
+    try {
+      const res = await submitReport(
+        {
+          title: `${titleCase(form.category)} reported via assistant`, description: form.description || "Reported via JeevanSetu assistant", language: i18n.language,
+          category: form.category, area: form.area || "Location shared by citizen", lat: pos[0], lng: pos[1],
+          peopleAffected: form.people ? +form.people : null, peopleTrapped: form.trapped ? +form.trapped : null,
+          injuries: form.injuries === "unknown" ? null : form.injuries === "yes", vulnerable: form.vulnerable.split(",").map((s) => s.trim()).filter(Boolean),
+          source: draft?.hasVoice ? "voice" : "chatbot", regionId, hasImage: draft?.hasImage, hasVoice: draft?.hasVoice,
+        },
+        actions.createIncident,
+      );
+      setResult(res);
+      addSystem(`${res.state === "SUBMITTED" ? "✓" : "•"} ${res.message}`);
+    } finally {
+      submittingRef.current = false;
+      setBusy(false);
+    }
   };
 
   const icon = result?.state === "SUBMITTED" ? <CheckCircle2 className="size-5 text-success" /> : result?.state === "FAILED" ? <AlertTriangle className="size-5 text-critical" /> : <CloudOff className="size-5 text-warning" />;

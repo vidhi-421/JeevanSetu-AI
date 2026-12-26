@@ -205,6 +205,17 @@ def test_gemini_single_call_json_and_non_json_fallback(
     assert r2.json()["reply"] == "Call 112 immediately."
     assert r2.json()["is_demo"] is False
 
+    # Truncated JSON never leaks raw braces into the chat UI
+    class _TruncatedClient(_FakeClient):
+        async def post(self, *args: Any, **kwargs: Any) -> _MockGeminiResp:
+            return _MockGeminiResp({"candidates": [{"content": {"parts": [{"text": '{\n  "reply": "Call 112 and move upstairs."'}]}}]})
+
+    monkeypatch.setattr(assistant_service.httpx, "AsyncClient", _TruncatedClient)
+    r3 = client.post("/api/v1/assistant/chat", json={"message": "Help needed", "language": "en"})
+    assert r3.status_code == 200
+    assert r3.json()["reply"] == "Call 112 and move upstairs."
+    assert "{" not in r3.json()["reply"]
+
 
 def test_user_language_preference_and_multilingual_incident_accepted(client) -> None:
     citizen = login(client, "citizen.demo@example.com", DEMO_PASSWORD)

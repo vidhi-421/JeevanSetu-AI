@@ -82,6 +82,9 @@ export interface ExtractedIncidentFields {
   injuries_reported?: boolean | null;
   medical_assistance_required?: boolean | null;
   vulnerable_groups?: string[];
+  urgency_level?: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | null;
+  urgency_indicators?: string[];
+  required_resources?: string[];
   location_hint?: string | null;
   latitude?: number | null;
   longitude?: number | null;
