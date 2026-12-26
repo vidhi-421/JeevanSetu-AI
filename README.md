@@ -1,3 +1,5 @@
+![JeevanSetu AI — AI-Powered Flood Intelligence & Rescue Coordination](./docs/images/banner.jpg)
+
 # JeevanSetu AI — Human-Centric Flood Intelligence & Rescue Coordination
 
 **AI-Powered Flood Intelligence and Rescue Coordination Platform** — connecting citizens, command centers, and rescue teams during floods across India.
@@ -178,6 +180,9 @@ Deep Ocean Teal tokens are defined in `frontend/src/styles.css` (`@theme`): grad
 ## Documentation & Remaining Requirements
 
 - [Backend Architecture, ER Diagram & API Reference](./jeevansetu-backend/README.md)
+- **Repository Visuals (`./docs/images/`):**
+  - Banner: [`./docs/images/banner.jpg`](./docs/images/banner.jpg)
+  - Earlier backend prototype concept & snapshots (for historical reference; current integrated API exposes 41 paths / 49 operations with 8 passing workflow tests): [`dashboard-concept.jpg`](./docs/images/dashboard-concept.jpg), [`api-endpoints.png`](./docs/images/api-endpoints.png), [`verification-tests.png`](./docs/images/verification-tests.png)
 - **Not yet implemented / planned:**
   - Alembic `migrations/` directory (referenced by `alembic.ini`) for production PostgreSQL deployments.
   - `Dockerfile` and `docker-compose.yml` for containerized PostgreSQL + PostGIS deployment.
