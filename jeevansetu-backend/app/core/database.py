@@ -55,28 +55,13 @@ class PortableJSON(TypeDecorator[Any]):
         return dialect.type_descriptor(JSON())
 
 
-class GeoPoint(TypeDecorator[str]):
-    """Portable point column storing PostGIS GEOGRAPHY(POINT, 4326) on PostgreSQL
-    and EWKT text on SQLite (spatial queries fall back to indexed lat/lon Haversine).
+def GeoPoint() -> Any:
+    """Portable point column: native PostGIS geography(POINT, 4326) with automatic
+    ST_GeogFromText binding on PostgreSQL, and VARCHAR(128) on SQLite.
     """
-
-    impl = String
-    cache_ok = True
-
-    def load_dialect_impl(self, dialect: Any) -> Any:
-        if dialect.name == "postgresql":
-            return dialect.type_descriptor(
-                Geography(geometry_type="POINT", srid=4326, spatial_index=False)
-            )
-        return dialect.type_descriptor(String(128))
-
-    def bind_expression(self, bindvalue: Any) -> Any:
-        return bindvalue
-
-    def process_bind_param(self, value: Any, dialect: Any) -> Any:
-        if value is None:
-            return None
-        return str(value)
+    return Geography(geometry_type="POINT", srid=4326, spatial_index=False).with_variant(
+        String(128), "sqlite"
+    )
 
 
 def make_wkt_point(latitude: float, longitude: float) -> str:
