@@ -1,0 +1,5 @@
+# Optional semantic similarity engine for duplicate detection.
+# When installed and ENABLE_SENTENCE_TRANSFORMERS=true, duplicate_service
+# uses dense embeddings alongside TF-IDF/cosine similarity.
+sentence-transformers>=3.2.0
+numpy>=1.26.0
