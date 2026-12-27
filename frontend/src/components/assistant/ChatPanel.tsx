@@ -115,7 +115,7 @@ export function ChatPanel({ variant, onClose, onMinimize }: { variant: "floating
             <p key={m.id} className="mx-auto max-w-[90%] rounded-md bg-white px-3 py-1.5 text-center text-[11.5px] text-muted border border-line">{m.text}</p>
           ) : (
             <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
-              <div className={cn("max-w-[85%] rounded-[14px] px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-line", m.role === "user" ? "rounded-br-[4px] bg-ocean-800 text-white" : "rounded-bl-[4px] bg-white border border-line text-ink")}>
+              <div dir={languageByCode(m.detectedLanguage ?? i18n.language).rtl ? "rtl" : "auto"} className={cn("max-w-[85%] rounded-[14px] px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]", m.role === "user" ? "rounded-br-[4px] bg-ocean-800 text-white" : "rounded-bl-[4px] bg-white border border-line text-ink")}>
                 {m.attachment?.preview && <img src={m.attachment.preview} alt={m.attachment.name} className="mb-2 max-h-40 rounded-md" />}
                 {m.location && <MapPin className="mb-1 inline size-3.5 mr-1" />}
                 {m.text}
@@ -164,6 +164,7 @@ export function ChatPanel({ variant, onClose, onMinimize }: { variant: "floating
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
             placeholder={t("chat.placeholder")}
             lang={i18n.language}
+            dir={lang.rtl ? "rtl" : "auto"}
             className="max-h-28 min-h-10 flex-1 resize-none rounded-[10px] border border-line px-3 py-2.5 text-sm focus:outline-none focus:border-accent focus:ring-3 focus:ring-accent/20"
           />
           <Tip content={rec.error === "unsupported" ? "Speech recognition is not supported in this browser" : rec.listening ? "Stop" : "Speak"}>

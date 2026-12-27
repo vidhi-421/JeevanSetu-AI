@@ -1,3 +1,4 @@
+import { LANGUAGES } from "@/i18n/languages";
 import { backendApi, ApiError, loadSession } from "./api";
 import { saveDraft, updateDraft, type DraftPayload } from "@/offline/drafts";
 import type { NewIncidentInput } from "@/data/store";
@@ -10,7 +11,7 @@ export interface SubmitResult {
   message: string;
 }
 
-const BACKEND_LANGS = ["en", "hi", "ta"];
+const BACKEND_LANGS = new Set(LANGUAGES.map((l) => l.code));
 
 /**
  * Single reporting service used by the report form, chatbot and voice assistant.
@@ -41,7 +42,7 @@ export async function submitReport(
   try {
     const res = await backendApi.createIncident(
       {
-        title: payload.title, description: payload.description, language: BACKEND_LANGS.includes(payload.language) ? payload.language : "en",
+        title: payload.title, description: payload.description, language: BACKEND_LANGS.has(payload.language) ? payload.language : "en",
         category: payload.category, people_affected: payload.peopleAffected, people_trapped: payload.peopleTrapped,
         injuries_reported: payload.injuries, vulnerable_groups: payload.vulnerable, latitude: payload.lat, longitude: payload.lng,
         location_description: payload.area, contact_phone: payload.contactPhone || undefined,

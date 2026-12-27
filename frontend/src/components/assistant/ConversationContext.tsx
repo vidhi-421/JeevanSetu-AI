@@ -217,7 +217,7 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
         peopleTrapped: lastExtracted?.people_trapped ?? local.peopleTrapped,
         injuries: lastExtracted?.injuries_reported ?? local.injuries,
         vulnerable: lastExtracted?.vulnerable_groups?.length ? [...new Set([...local.vulnerable, ...lastExtracted.vulnerable_groups])] : local.vulnerable,
-        missing: lastExtracted?.missing_information?.length ? lastExtracted.missing_information : local.missing,
+        missing: lastExtracted?.missing_information ?? local.missing,
         description: userText,
         lat,
         lng,

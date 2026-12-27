@@ -335,8 +335,9 @@ def normalize_digits(text: str) -> str:
 
 _GPS_RE = re.compile(r"(-?\d{1,2}\.\d{3,})\s*[, ]\s*(-?\d{1,3}\.\d{3,})")
 _PEOPLE_NUM_RE = re.compile(
-    r"(\d{1,4})\s*(?:people|persons?|members?|family|residents?|log|logon|loko|loka|lok|"
-    r"manush|makkal|mandi|jana|aalkkar|loki|लोग|व्यक्ति|सदस्य|લોકો|માણસ|लोक|জনে|মানুষ|"
+    r"(\d{1,4})\s*(?:people|persons?|members?|family|families|residents?|citizens?|elderly(?:\s+citizens?)?|"
+    r"senior(?:\s+citizens?)?|adults?|children|kids?|babies|patients?|women|men|log|logon|loko|loka|lok|"
+    r"manush|makkal|mandi|jana|aalkkar|loki|लोग|व्यक्ति|सदस्य|बुज़ुर्ग|बुजुर्ग|बच्चे|લોકો|માણસ|लोक|জনে|মানুষ|"
     r"மக்கள்|నరులు|మంది|ಜನ|ആളുകൾ|ਲੋਕ|لوگ)",
     re.I,
 )
@@ -376,7 +377,7 @@ _VALID_URGENCY = frozenset({"CRITICAL", "HIGH", "MEDIUM", "LOW"})
 _RESOURCE_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("boat", ("boat", "inflatable", "nav", "naav", "नाव", "નૌકા", "बोट", "বোট", "படகு", "పడవ", "ದೋಣಿ", "ബോട്ട്", "کشتی")),
     ("ambulance", ("ambulance", "एम्बुलेंस", "એમ્બ્યુલન્સ", "অ্যাম্বুলেন্স", "ஆம்புலன்ஸ்", "ఆంబులెన్స్", "ಆಂಬ್ಯುಲೆನ್ಸ್", "ആംബുലൻസ്", "ایمبولینس")),
-    ("medical kit", ("medical", "medicine", "doctor", "injur", "bleed", "दवा", "डॉक्टर", "घायल", "દવા", "ઈજા", "મருத்துவ", "மருத்துவ", "మందు", "ಔಷಧ")),
+    ("medical kit", ("medical", "medicine", "doctor", "injur", "hurt", "bleed", "दवा", "डॉक्टर", "घायल", "દવા", "ઈજા", "મருத்துவ", "மருத்துவ", "మందు", "ಔಷಧ")),
     ("life jackets", ("life jacket", "jacket", "deep water", "drown", "डूब", "ડૂબ", "लाइफ जैकेट")),
     ("drinking water", ("drinking water", "water shortage", "thirst", "पीने का पानी", "પીવાનું પાણી", "পানীয় জল", "குடிநீர்", "తాగునీరు")),
     ("food supplies", ("food", "ration", "hungry", "khana", "खाना", "રાશન", "ભોજન", "अन्न", "খাবার", "உணவு", "ఆహారం", "ಆಹಾರ", "ഭക്ഷണം", "کھانا")),
@@ -410,10 +411,10 @@ def extract_emergency_fields(text: str) -> dict[str, Any]:
         "फंस", "फँस", "छत", "फसायेला", "ફસાય", "છાપરા", "અગાસી", "अडकलो", "गच्ची", "আটকে", "ছাদ", "மாட்டி", "மொட்டை", "చిక్కు", "దాబా", "ಸಿಲುಕ", "കുടുങ്ങി", "ਫਸ", "پھنس",
     )
     injuries: bool | None = (
-        True
+        False
+        if has("no one injured", "nobody injured", "not injured", "no injuries", "no injury", "koi ghayal nahi", "कोई घायल नहीं", "કોઈ ઘાયલ નથી")
+        else True
         if has("injur", "bleeding", "hurt", "ghayal", "jakhmi", "zakmi", "kaayam", "gaayam", "gaya", "parikku", "घायल", "चोट", "જખમી", "ઈજા", "जखमी", "আহত", "காயம்", "గాయం", "ಗಾಯ", "പരിക്ക്", "ਜ਼ਖਮੀ", "زخمی")
-        else False
-        if has("no one injured", "nobody injured", "koi ghayal nahi", "कोई घायल नहीं")
         else None
     )
     medical = True if has("medical", "doctor", "ambulance", "hospital", "medicine", "pregnant", "डॉक्टर", "बीमार", "दवा", "गर्भवती", "એમ્બ્યુલન્સ", "દવા", "डॉक्टर", "অ্যাম্বুলেন্স", "மருத்துவ", "ఆంబులెన్స్", "ಆಂಬ್ಯುಲೆನ್ಸ್", "ആംബുലൻസ്", "ایمبولینس") else None

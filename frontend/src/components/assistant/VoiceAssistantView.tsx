@@ -149,9 +149,9 @@ export function VoiceAssistantView() {
             </button>
           </div>
           {showKeyboard && (
-            <form className="mt-3 flex w-full max-w-lg gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { handleUtterance(typed.trim(), "text"); setTyped(""); } }}>
-              <input value={typed} onChange={(e) => setTyped(e.target.value)} lang={i18n.language} placeholder={t("chat.placeholder")} aria-label={t("chat.placeholder")} className="h-11 flex-1 rounded-[10px] border border-line px-3 text-sm focus:outline-none focus:border-accent" />
-              <Button type="submit" size="lg" className="h-11">{t("chat.send")}</Button>
+            <form className="mt-3 flex w-full max-w-lg gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim() && !conv.pending) { handleUtterance(typed.trim(), "text"); setTyped(""); } }}>
+              <input value={typed} onChange={(e) => setTyped(e.target.value)} lang={i18n.language} dir={lang.rtl ? "rtl" : "auto"} placeholder={t("chat.placeholder")} aria-label={t("chat.placeholder")} className="h-11 flex-1 rounded-[10px] border border-line px-3 text-sm focus:outline-none focus:border-accent" />
+              <Button type="submit" size="lg" className="h-11" disabled={!typed.trim() || conv.pending}>{t("chat.send")}</Button>
             </form>
           )}
         </div>
@@ -180,8 +180,8 @@ export function VoiceAssistantView() {
                 {m.role === "user" ? "You" : m.role === "assistant" ? "JeevanSetu" : "System"} {m.channel === "voice" && <Mic className="size-3" />}
               </div>
               {m.text}
-              {m.role === "assistant" && (
-                <button type="button" className="ml-2 text-[11px] text-ocean-700 hover:underline" onClick={() => speak(m.text, lang.speech ?? "en-IN", rate, { onStart: () => setSpeaking(true), onEnd: () => setSpeaking(false) })}>
+              {m.role === "assistant" && speechSynthesisSupported() && (
+                <button type="button" disabled={muted} className="ml-2 text-[11px] text-ocean-700 hover:underline disabled:opacity-40" onClick={() => speak(m.text, lang.speech ?? "en-IN", rate, { onStart: () => setSpeaking(true), onEnd: () => setSpeaking(false) })}>
                   ▶ play
                 </button>
               )}

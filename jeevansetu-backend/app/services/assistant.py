@@ -160,6 +160,8 @@ class DemoAssistantProvider:
         if det.code not in ("en", "hi", "hinglish"):
             spec = get_language(det.code)
             text = f"[Fallback response in {lang_key.upper()} — {spec.english} offline template unavailable]\n" + text
+        if "112" not in text:
+            text += " In immediate danger, call 112."
         return AssistantReply(
             text=text,
             intent=intent,

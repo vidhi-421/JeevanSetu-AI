@@ -79,6 +79,7 @@ def _prepare_database_connection(database_url: str) -> tuple[str, dict[str, Any]
     connect_args: dict[str, Any] = {}
     if database_url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
+        connect_args["timeout"] = 30
         return database_url, connect_args
 
     parsed = urlparse(database_url)
