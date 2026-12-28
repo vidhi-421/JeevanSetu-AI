@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "JeevanSetu AI Backend API v1",
+    "description": "Complete API collection for JeevanSetu AI — Flood Intelligence & Rescue Coordination Platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api/v1" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "incident_id", "value": "" },
+    { "key": "team_id", "value": "" },
+    { "key": "assignment_id", "value": "" },
+    { "key": "resource_id", "value": "" },
+    { "key": "duplicate_id", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": { "method": "GET", "url": "http://localhost:8000/health", "auth": { "type": "noauth" } }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Citizen",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Asha Devi\",\n  \"email\": \"asha@example.com\",\n  \"password\": \"StrongPass@123\",\n  \"phone\": \"+91-9876543210\",\n  \"preferred_language\": \"en\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@jeevansetu.example.com\",\n  \"password\": \"Admin@12345ChangeMe!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/refresh",
+            "body": { "mode": "raw", "raw": "{ \"refresh_token\": \"{{refresh_token}}\" }" }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{base_url}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/logout",
+            "body": { "mode": "raw", "raw": "{ \"refresh_token\": \"{{refresh_token}}\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incidents",
+      "item": [
+        {
+          "name": "Submit Flood Incident",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/incidents",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Five people trapped on second floor\",\n  \"description\": \"Water is entering our house. Five people are trapped on the second floor. One elderly person needs medical assistance.\",\n  \"language\": \"en\",\n  \"category\": \"PEOPLE_TRAPPED\",\n  \"latitude\": 13.0604,\n  \"longitude\": 80.2496,\n  \"location_description\": \"Anna Street Culvert\"\n}"
+            }
+          }
+        },
+        { "name": "List Incidents", "request": { "method": "GET", "url": "{{base_url}}/incidents?page=1&page_size=20" } },
+        { "name": "Get Incident", "request": { "method": "GET", "url": "{{base_url}}/incidents/{{incident_id}}" } },
+        {
+          "name": "Verify Incident (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/incidents/{{incident_id}}/verify",
+            "body": { "mode": "raw", "raw": "{ \"verified_priority\": \"CRITICAL\", \"remarks\": \"Confirmed by coordinator call.\" }" }
+          }
+        },
+        {
+          "name": "Override Priority (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/incidents/{{incident_id}}/priority",
+            "body": { "mode": "raw", "raw": "{ \"verified_priority\": \"HIGH\", \"reason\": \"Water level stabilized.\" }" }
+          }
+        },
+        { "name": "Incident History", "request": { "method": "GET", "url": "{{base_url}}/incidents/{{incident_id}}/history" } },
+        { "name": "Incident Duplicates", "request": { "method": "GET", "url": "{{base_url}}/incidents/{{incident_id}}/duplicates" } }
+      ]
+    },
+    {
+      "name": "AI Intelligence",
+      "item": [
+        {
+          "name": "AI Extract",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/ai/extract",
+            "body": { "mode": "raw", "raw": "{ \"description\": \"Water entering house. Five people trapped upstairs. Elderly needs medicine.\", \"language\": \"en\" }" }
+          }
+        },
+        {
+          "name": "AI Translate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/ai/translate",
+            "body": { "mode": "raw", "raw": "{ \"text\": \"हमारे घर में पानी भर रहा है\", \"source_language\": \"hi\", \"target_language\": \"en\" }" }
+          }
+        },
+        {
+          "name": "Flood Safety Assistant",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/ai/safety-assistant",
+            "body": { "mode": "raw", "raw": "{ \"question\": \"What should I do with electrical switches during flooding?\", \"language\": \"en\" }" }
+          }
+        },
+        { "name": "Process Incident with AI", "request": { "method": "POST", "url": "{{base_url}}/ai/process-incident/{{incident_id}}" } }
+      ]
+    },
+    {
+      "name": "Duplicates",
+      "item": [
+        { "name": "Pending Duplicates", "request": { "method": "GET", "url": "{{base_url}}/duplicates/pending" } },
+        {
+          "name": "Review Duplicate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/duplicates/{{duplicate_id}}/review",
+            "body": { "mode": "raw", "raw": "{ \"decision\": \"CONFIRMED_DUPLICATE\", \"notes\": \"Same household report.\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rescue Teams & Assignments",
+      "item": [
+        { "name": "List Rescue Teams", "request": { "method": "GET", "url": "{{base_url}}/teams" } },
+        {
+          "name": "Assign Team (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/assignments",
+            "body": { "mode": "raw", "raw": "{ \"incident_id\": \"{{incident_id}}\", \"team_id\": \"{{team_id}}\", \"instructions\": \"Carry inflatable boat and medical kit.\" }" }
+          }
+        },
+        {
+          "name": "Acknowledge Assignment",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/assignments/{{assignment_id}}/acknowledge",
+            "body": { "mode": "raw", "raw": "{ \"notes\": \"En route in 5 mins.\" }" }
+          }
+        },
+        {
+          "name": "Complete Assignment",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/assignments/{{assignment_id}}/status",
+            "body": { "mode": "raw", "raw": "{ \"status\": \"COMPLETED\", \"progress_notes\": \"All residents evacuated safely.\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resources",
+      "item": [
+        { "name": "List Resources", "request": { "method": "GET", "url": "{{base_url}}/resources" } },
+        {
+          "name": "Allocate Resource",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/resources/allocate",
+            "body": { "mode": "raw", "raw": "{ \"resource_id\": \"{{resource_id}}\", \"quantity\": 5, \"incident_id\": \"{{incident_id}}\", \"notes\": \"Urgent dispatch\" }" }
+          }
+        },
+        { "name": "List Allocations", "request": { "method": "GET", "url": "{{base_url}}/resources/allocations" } }
+      ]
+    },
+    {
+      "name": "Maps & Analytics",
+      "item": [
+        { "name": "GeoJSON Incidents Map", "request": { "method": "GET", "auth": { "type": "noauth" }, "url": "{{base_url}}/maps/incidents?bbox=80.0,12.9,80.5,13.2" } },
+        { "name": "GeoJSON Rescue Teams Map", "request": { "method": "GET", "url": "{{base_url}}/maps/teams" } },
+        { "name": "Analytics Overview", "request": { "method": "GET", "url": "{{base_url}}/analytics/overview" } },
+        { "name": "Analytics Incidents", "request": { "method": "GET", "url": "{{base_url}}/analytics/incidents" } },
+        { "name": "Analytics Priorities", "request": { "method": "GET", "url": "{{base_url}}/analytics/priorities" } },
+        { "name": "Analytics Rescue Performance", "request": { "method": "GET", "url": "{{base_url}}/analytics/rescue-performance" } },
+        { "name": "Analytics Resources", "request": { "method": "GET", "url": "{{base_url}}/analytics/resources" } },
+        { "name": "Notifications", "request": { "method": "GET", "url": "{{base_url}}/notifications" } }
+      ]
+    }
+  ]
+}

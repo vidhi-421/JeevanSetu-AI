@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: jeevansetu-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jeevansetu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jeevansetu}
+      POSTGRES_DB: ${POSTGRES_DB:-jeevansetu}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jeevansetu} -d ${POSTGRES_DB:-jeevansetu}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: jeevansetu-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-jeevansetu}:${POSTGRES_PASSWORD:-jeevansetu}@db:5432/${POSTGRES_DB:-jeevansetu}
+      ENVIRONMENT: development
+      DEBUG: "false"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-change-this-secret-key-before-deployment}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads_data:/app/uploads
+
+volumes:
+  postgis_data:
+  uploads_data:
