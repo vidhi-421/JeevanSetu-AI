@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+# Frontend (React + Vite PWA)
+pnpm --dir frontend install --frozen-lockfile
+
+# Backend (FastAPI) — isolated virtualenv managed by uv
+cd jeevansetu-backend
+[ -x .venv/bin/python ] || uv venv -q .venv --python 3.12
+uv pip install -q --python .venv/bin/python -r requirements.txt

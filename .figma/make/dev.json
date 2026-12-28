@@ -1,0 +1,6 @@
+{
+  // Reinstall when dependency manifests change.
+  "installOn": ["frontend/package.json", "frontend/pnpm-lock.yaml", "jeevansetu-backend/requirements.txt"],
+  // Vite and uvicorn --reload watch sources; restart only for startup config.
+  "restartOn": ["frontend/vite.config.ts", "jeevansetu-backend/.env"]
+}

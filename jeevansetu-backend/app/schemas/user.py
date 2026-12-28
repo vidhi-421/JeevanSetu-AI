@@ -7,6 +7,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 from app.core.permissions import UserRole
 from app.schemas.common import ORMBase
+from app.services.languages import LANGUAGE_CODE_PATTERN
 
 
 class UserResponse(ORMBase):
@@ -25,7 +26,7 @@ class UserResponse(ORMBase):
 class UserUpdateRequest(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
     phone: str | None = Field(default=None, max_length=32)
-    preferred_language: str | None = Field(default=None, pattern="^(en|hi|ta)$")
+    preferred_language: str | None = Field(default=None, pattern=LANGUAGE_CODE_PATTERN)
 
 
 class AdminUserCreateRequest(BaseModel):
@@ -36,7 +37,7 @@ class AdminUserCreateRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     phone: str | None = Field(default=None, max_length=32)
     role: UserRole
-    preferred_language: str = Field(default="en", pattern="^(en|hi|ta)$")
+    preferred_language: str = Field(default="en", pattern=LANGUAGE_CODE_PATTERN)
 
 
 class AdminUserStatusUpdateRequest(BaseModel):

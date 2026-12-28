@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncGenerator
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from uuid import UUID
 
 from geoalchemy2 import Geography
@@ -73,20 +74,52 @@ class Base(DeclarativeBase):
     """Base declarative class for all ORM models."""
 
 
-def _build_engine(database_url: str) -> AsyncEngine:
+def _prepare_database_connection(database_url: str) -> tuple[str, dict[str, Any]]:
+    """Normalize libpq sslmode query params for asyncpg and configure Supabase pooler SSL."""
     connect_args: dict[str, Any] = {}
+    if database_url.startswith("sqlite"):
+        connect_args["check_same_thread"] = False
+        connect_args["timeout"] = 30
+        return database_url, connect_args
+
+    parsed = urlparse(database_url)
+    params = parse_qsl(parsed.query, keep_blank_values=True)
+    filtered_params: list[tuple[str, str]] = []
+    sslmode: str | None = None
+    has_ssl_param = False
+    for k, v in params:
+        kl = k.lower()
+        if kl == "sslmode":
+            sslmode = v.lower()
+            continue
+        if kl == "ssl":
+            has_ssl_param = True
+        filtered_params.append((k, v))
+
+    host = (parsed.hostname or "").lower()
+    is_supabase = host.endswith(".supabase.co") or host.endswith(".supabase.com")
+    if not has_ssl_param and (sslmode in ("require", "verify-ca", "verify-full", "prefer") or is_supabase):
+        connect_args["ssl"] = "require"
+    if is_supabase and parsed.port == 6543:
+        # Supavisor transaction pooler does not support prepared statement caching.
+        connect_args["statement_cache_size"] = 0
+
+    clean_url = urlunparse(parsed._replace(query=urlencode(filtered_params)))
+    return clean_url, connect_args
+
+
+def _build_engine(database_url: str) -> AsyncEngine:
+    clean_url, connect_args = _prepare_database_connection(database_url)
     engine_kwargs: dict[str, Any] = {
         "echo": settings.DEBUG and settings.ENVIRONMENT == "development",
         "future": True,
     }
-    if database_url.startswith("sqlite"):
-        connect_args["check_same_thread"] = False
-    else:
+    if not clean_url.startswith("sqlite"):
         engine_kwargs["pool_pre_ping"] = True
-        engine_kwargs["pool_size"] = 10
-        engine_kwargs["max_overflow"] = 20
+        engine_kwargs["pool_size"] = 5
+        engine_kwargs["max_overflow"] = 10
 
-    return create_async_engine(database_url, connect_args=connect_args, **engine_kwargs)
+    return create_async_engine(clean_url, connect_args=connect_args, **engine_kwargs)
 
 
 engine: AsyncEngine = _build_engine(settings.DATABASE_URL)

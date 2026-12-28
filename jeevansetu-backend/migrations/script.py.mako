@@ -4,6 +4,10 @@ Revision ID: ${up_revision}
 Revises: ${down_revision | comma,n}
 Create Date: ${create_date}
 """
+<<<<<<< HEAD
+=======
+
+>>>>>>> 2c62101e3b139eecf475a0716f793db2cec9520f
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -22,3 +26,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     ${downgrades if downgrades else "pass"}
+<<<<<<< HEAD
+=======
+
+>>>>>>> 2c62101e3b139eecf475a0716f793db2cec9520f
