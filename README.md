@@ -201,5 +201,5 @@ Deep Ocean Teal tokens are defined in `frontend/src/styles.css` (`@theme`): grad
 
 ---
 
-Built for national-level hackathon evaluation · Human-Supervised Flood Intelligence 
+Built for national-level hackathon evaluation · Human-Supervised Flood Intelligence system
 
